@@ -1,0 +1,70 @@
+# Japan fare tracker settings. Edit, commit, and the next daily run uses them.
+# Check what a change costs in searches with:  python -m fare_tracker plan
+
+[trip]
+# Departure dates to watch (inclusive).
+depart_from = 2027-10-01
+depart_to = 2027-11-15
+# Uncomment if the whole trip has to be over by a date (drops later returns).
+# return_by = 2027-11-30
+
+# Round-trip lengths in days. Each length is one search per origin.
+trip_lengths = [14, 15, 16, 17, 18]
+
+# How many of those lengths to price per origin each day. 1 keeps the tracker well
+# inside 250 searches a month; each length is then re-priced every 5 days.
+lengths_per_day = 1
+
+currency = "USD"      # every fare is shown in this currency
+country = "us"        # which country's Google Flights to price from (overridable per origin)
+adults = 1            # fares are per person at 1; Google shows the total for more
+cabin = "economy"     # economy | premium_economy | business | first
+max_stops = "any"     # "any", or 0 (nonstop only), 1, 2
+
+[budget]
+# Hard cap on SerpApi searches. The tracker never spends more than this ÷ 31 in one day
+# (8 for 250), so no month can go over, whenever SerpApi's month starts and even with
+# manual re-runs. Today's calendar checks come first; flight lookups use what's left.
+searches_per_month = 250
+
+[[origins]]
+code = "LAX"
+name = "Los Angeles"
+# target = 750        # optional: alert whenever the best fare is at or under this (USD)
+# adults = 2          # optional: price this city for more than one traveler
+
+[[origins]]
+code = "JFK"
+name = "New York JFK"
+
+[[origins]]
+code = "JAX"
+name = "Jacksonville"
+
+[[origins]]
+code = "BNE"
+name = "Brisbane"
+country = "au"        # fares as an Australian buyer sees them, still shown in USD
+
+# One destination group = one search per origin per trip length.
+# Splitting into cities (Tokyo = NRT + HND, Osaka = KIX, ...) shows each city
+# separately but multiplies the searches by the number of groups.
+[[destinations]]
+name = "Japan"
+# Tokyo Narita & Haneda, Osaka Kansai, Nagoya, Fukuoka, Sapporo, Okinawa.
+# (Osaka Itami is domestic-only, so it's not listed.)
+airports = ["NRT", "HND", "KIX", "NGO", "FUK", "CTS", "OKA"]
+
+[alerts]
+# "daily": a summary posts to Discord every morning (silently, so it doesn't buzz phones)
+# and alerts post with a normal notification. "alerts": post only when there's an alert.
+notify = "daily"
+drop_percent = 8            # alert when the best fare drops at least this much since the last check
+min_history_days = 3        # days of history before anything counts as a "lowest yet"
+
+[details]
+lookup_on_alert = true      # look up airline/stops for alerted fares (1 search each)
+max_lookups_per_run = 4
+
+[schedule]
+timezone = "America/Los_Angeles"

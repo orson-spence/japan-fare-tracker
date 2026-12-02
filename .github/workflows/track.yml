@@ -1,0 +1,48 @@
+name: Track Japan fares
+
+on:
+  schedule:
+    # 14:23 UTC = 6:23am Pacific in winter (7:23am in summer). Off the hour, when GitHub's
+    # scheduler is less busy.
+    - cron: "23 14 * * *"
+  workflow_dispatch: # "Run workflow" button for a manual check
+
+permissions:
+  contents: write # commit the day's prices and the refreshed dashboard
+
+concurrency:
+  group: fare-tracker
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check fares
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python -m fare_tracker run
+
+      - name: Save prices and dashboard
+        if: always() # keep whatever was collected even if the Discord post failed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for path in data charts DASHBOARD.md; do
+            if [ -e "$path" ]; then git add "$path"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git commit -m "Fare check $(TZ=America/Los_Angeles date +%F)"
+          git pull --rebase --autostash
+          git push

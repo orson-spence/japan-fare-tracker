@@ -1,0 +1,19 @@
+[project]
+name = "japan-fare-tracker"
+version = "1.0.0"
+description = "Daily Google Flights fare tracker with trend charts and alerts"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "B", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
