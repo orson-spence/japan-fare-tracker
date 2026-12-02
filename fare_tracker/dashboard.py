@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from . import charts
-from .analysis import Alert, OriginView, Report, RouteView
+from .analysis import Alert, Itinerary, OriginView, Report
 from .config import Config
 from .fmt import (
     date_span,
@@ -60,127 +60,11 @@ def write_dashboard(
     return path
 
 
-# --- charts -----------------------------------------------------------------------
-
-
-def _window(config: Config) -> str:
-    return window_text(config.trip.depart_from, config.trip.depart_to)
-
-
-def _slot(config: Config, destination: str) -> int:
-    names = [d.name for d in config.destinations]
-    return names.index(destination) + 1
-
-
-def trend_chart(config: Config, view: OriginView) -> str:
-    currency = view.origin.currency
-    single = len(view.routes) == 1
-    series = []
-    for route in view.routes:
-        points = tuple(
-            charts.Point(point.day, point.fare.price, _trend_note(point.day, point.fare, currency))
-            for point in route.trend
-        )
-        latest = route.trend[-1].fare if route.trend else None
-        label = None
-        if latest is not None:
-            label = (
-                money(latest.price, currency)
-                if single
-                else f"{route.destination} {money(latest.price, currency)}"
-            )
-        series.append(charts.Series(route.destination, _slot(config, route.destination), points, label))
-    return charts.line_chart(
-        series,
-        title=f"{view.origin.label}: cheapest round trip, by day checked",
-        subtitle=f"{lengths_text(config)} departing {_window(config)} · {currency}",
-        description=_trend_description(view),
-        y_format=lambda value: money(value, currency),
-        max_gap_days=max(7, config.freshness_days),
-        empty_message="No fares on sale in this window yet",
-    )
-
-
-def _trend_note(day: date, fare: Observation, currency: str) -> str:
-    note = (
-        f"{short_date(day)}: best {money(fare.price, currency)} for "
-        f"{date_span(fare.outbound_date, fare.return_date)} ({fare.trip_days} days)"
-    )
-    if fare.checked_on != day:
-        note += f", priced {short_date(fare.checked_on)}"
-    return note
-
-
-def dates_chart(config: Config, view: OriginView) -> str:
-    currency = view.origin.currency
-    series, cheapest = [], None
-    for route in view.routes:
-        slot = _slot(config, route.destination)
-        points = tuple(
-            charts.Point(
-                obs.outbound_date,
-                obs.price,
-                f"{date_span(obs.outbound_date, obs.return_date)} ({obs.trip_days} days): "
-                f"{money(obs.price, currency)} · checked {short_date(obs.checked_on)}",
-            )
-            for obs in route.by_departure
-        )
-        series.append(charts.Series(route.destination, slot, points, end_dot=False))
-        for obs in route.by_departure:
-            if cheapest is None or (obs.price, obs.outbound_date) < (
-                cheapest[0].price,
-                cheapest[0].outbound_date,
-            ):
-                cheapest = (obs, slot)
-    highlight = None
-    if cheapest is not None:
-        obs, slot = cheapest
-        highlight = charts.Highlight(
-            charts.Point(obs.outbound_date, obs.price),
-            slot,
-            f"Cheapest: {date_span(obs.outbound_date, obs.return_date)} · {money(obs.price, currency)}",
-        )
-    return charts.line_chart(
-        series,
-        title=f"{view.origin.label}: price by departure date",
-        subtitle=f"Cheapest of {lengths_text(config)} for each date · {currency} · gaps = not on sale yet",
-        description=_dates_description(view),
-        y_format=lambda value: money(value, currency),
-        x_domain=(config.trip.depart_from, config.trip.depart_to),
-        max_gap_days=1,
-        highlight=highlight,
-        pad_low=0.3,  # room under the cheapest point for its label
-        empty_message="No fares on sale in this window yet",
-    )
-
-
-def _trend_description(view: OriginView) -> str:
-    if not view.trend:
-        return f"No fares found yet from {view.origin.label}."
-    first, last = view.trend[0], view.trend[-1]
-    currency = view.origin.currency
-    return (
-        f"Cheapest fare from {view.origin.label} went from {money(first.fare.price, currency)} on "
-        f"{short_date(first.day)} to {money(last.fare.price, currency)} on {short_date(last.day)}."
-    )
-
-
-def _dates_description(view: OriginView) -> str:
-    fares = [obs for route in view.routes for obs in route.by_departure]
-    if not fares:
-        return f"No fares found yet from {view.origin.label}."
-    best = min(fares, key=lambda o: o.price)
-    return (
-        f"{len(fares)} departure dates priced; cheapest is {date_span(best.outbound_date, best.return_date)} "
-        f"at {money(best.price, view.origin.currency)}."
-    )
-
-
-# --- markdown -----------------------------------------------------------------------
+# --- text helpers ---------------------------------------------------------------
 
 
 def lengths_text(config: Config) -> str:
-    lengths = sorted(config.trip.lengths)
+    lengths = list(config.trip.lengths)
     if len(lengths) == 1:
         return f"{lengths[0]}-day trips"
     if lengths == list(range(lengths[0], lengths[-1] + 1)):
@@ -188,16 +72,29 @@ def lengths_text(config: Config) -> str:
     return f"{', '.join(map(str, lengths[:-1]))} and {lengths[-1]}-day trips"
 
 
+def trip_text(itinerary: Itinerary) -> str:
+    """``Oct 7 → 22 (15 days)``."""
+    return f"{date_span(itinerary.depart, itinerary.back)} ({itinerary.trip_days} days)"
+
+
+def legs_text(itinerary: Itinerary) -> str:
+    """For two one-way tickets: ``$410 out Oct 7 + $402 home Oct 22``."""
+    if itinerary.one_ticket:
+        return "one round-trip ticket"
+    out_leg, home_leg = itinerary.legs
+    return (
+        f"{money(out_leg.price, itinerary.currency)} out {short_date(out_leg.outbound_date)} + "
+        f"{money(home_leg.price, itinerary.currency)} home {short_date(home_leg.outbound_date)}"
+    )
+
+
+def _window(config: Config) -> str:
+    return window_text(config.trip.depart_from, config.trip.depart_to)
+
+
 def _destinations_text(config: Config) -> str:
-    parts = []
-    for destination in config.destinations:
-        if destination.search_id.startswith("/"):
-            parts.append(f"{destination.name} (any airport)")
-        elif destination.name == destination.search_id:
-            parts.append(destination.name)
-        else:
-            parts.append(f"{destination.name} ({destination.search_id})")
-    return ", ".join(parts)
+    names = [d.name for d in config.destinations]
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} or {names[-1]}"
 
 
 def _travelers_text(config: Config) -> str:
@@ -207,15 +104,100 @@ def _travelers_text(config: Config) -> str:
     return f"{text} ({', '.join(overrides)})" if overrides else text
 
 
-def _refresh_text(config: Config) -> str:
-    if config.refresh_days == 1:
-        return "Every trip length is re-priced daily."
-    per_day = config.trip.lengths_per_day
-    count = "one trip length is" if per_day == 1 else f"{per_day} trip lengths are"
-    return (
-        f"To stay inside the search budget, {count} priced per day, so each length is "
-        f"re-priced every {config.refresh_days} days."
+def _searches_text(config: Config) -> str:
+    kinds = config.search.kinds
+    parts = []
+    if "round_trip" in kinds:
+        parts.append("round trips")
+    if "outbound" in kinds:
+        parts.append("one-way flights out and home, so a trip can land in one city and leave from another")
+    refresh = (
+        "daily"
+        if config.refresh_days == 1
+        else f"every {config.refresh_days} days ({config.search.searches_per_day} searches a day)"
     )
+    return f"It prices {' and '.join(parts)}. Each fare is re-priced {refresh}."
+
+
+# --- charts -----------------------------------------------------------------------
+
+
+def trend_chart(config: Config, view: OriginView) -> str:
+    currency = view.origin.currency
+    points = tuple(
+        charts.Point(point.day, point.fare.price, _trend_note(point.day, point.fare)) for point in view.trend
+    )
+    label = money(view.trend[-1].fare.price, currency) if view.trend else None
+    return charts.line_chart(
+        [charts.Series("Best fare", 1, points, label)],
+        title=f"{view.origin.label}: cheapest way to go, by day checked",
+        subtitle=f"{lengths_text(config)} departing {_window(config)} · any route · {currency}",
+        description=_trend_description(view),
+        y_format=lambda value: money(value, currency),
+        max_gap_days=max(7, config.freshness_days),
+        empty_message="No complete trips priced yet",
+    )
+
+
+def _trend_note(day: date, fare: Itinerary) -> str:
+    note = f"{short_date(day)}: {money(fare.price, fare.currency)}, {fare.route}, {trip_text(fare)}"
+    if fare.first_checked != day:
+        note += f" (priced {short_date(fare.first_checked)})"
+    return note
+
+
+def dates_chart(config: Config, view: OriginView) -> str:
+    currency = view.origin.currency
+    fares = view.options.by_departure
+    points = tuple(
+        charts.Point(f.depart, f.price, f"{trip_text(f)}: {money(f.price, currency)}, {f.route}")
+        for f in fares
+    )
+    highlight = None
+    if fares:
+        cheapest = min(fares, key=Itinerary.sort_key)
+        highlight = charts.Highlight(
+            charts.Point(cheapest.depart, cheapest.price),
+            1,
+            f"Cheapest: {date_span(cheapest.depart, cheapest.back)} · {money(cheapest.price, currency)}",
+        )
+    return charts.line_chart(
+        [charts.Series("Best fare", 1, points, end_dot=False)],
+        title=f"{view.origin.label}: price by departure date",
+        subtitle=f"Cheapest route and trip length for each date · {currency} · gaps = not on sale yet",
+        description=_dates_description(view),
+        y_format=lambda value: money(value, currency),
+        x_domain=(config.trip.depart_from, config.trip.depart_to),
+        max_gap_days=1,
+        highlight=highlight,
+        pad_low=0.3,  # room under the cheapest point for its label
+        empty_message="No complete trips priced yet",
+    )
+
+
+def _trend_description(view: OriginView) -> str:
+    if not view.trend:
+        return f"No fares found yet from {view.origin.label}."
+    first, last = view.trend[0], view.trend[-1]
+    currency = view.origin.currency
+    return (
+        f"Cheapest way to go from {view.origin.label} went from {money(first.fare.price, currency)} on "
+        f"{short_date(first.day)} to {money(last.fare.price, currency)} on {short_date(last.day)}."
+    )
+
+
+def _dates_description(view: OriginView) -> str:
+    fares = view.options.by_departure
+    if not fares:
+        return f"No fares found yet from {view.origin.label}."
+    best = min(fares, key=Itinerary.sort_key)
+    return (
+        f"{len(fares)} departure dates priced; cheapest is {trip_text(best)} at "
+        f"{money(best.price, view.origin.currency)}, {best.route}."
+    )
+
+
+# --- markdown -----------------------------------------------------------------------
 
 
 def render_markdown(
@@ -230,21 +212,19 @@ def render_markdown(
     notes: Sequence[str] = (),
     banner: str | None = None,
 ) -> str:
-    trip = config.trip
-    cabin = trip.cabin.replace("_", " ")
+    cabin = config.trip.cabin.replace("_", " ")
     lines = ["# Japan fare tracker", ""]
     if banner:
         lines += [f"> {banner}", ""]
     lines += [
-        f"Round-trip {cabin} fares for {_travelers_text(config)}: {lengths_text(config)} leaving "
-        f"**{window_text(trip.depart_from, trip.depart_to)}**, to {_destinations_text(config)}. "
-        f"Prices are Google Flights calendar fares (via SerpApi), checked every morning. "
-        f"{_refresh_text(config)} Updated {long_date(report.today)}.",
+        f"Cheapest {cabin} fares for {_travelers_text(config)}: {lengths_text(config)} leaving "
+        f"**{_window(config)}**, to {_destinations_text(config)}. {_searches_text(config)} "
+        f"Prices are from Google Flights (via SerpApi). Updated {long_date(report.today)}.",
         "",
-        "| From | Best fare now | Dates | Since last check | Lowest seen | Trend |",
-        "|---|---:|---|---|---:|---|",
+        "| From | Best fare now | Route | Dates | Since last check | Lowest seen | Trend |",
+        "|---|---:|---|---|---|---:|---|",
     ]
-    lines += [_summary_row(view, report.today) for view in report.origins]
+    lines += [_summary_row(report, view) for view in report.origins]
     lines.append("")
 
     if report.alerts:
@@ -262,21 +242,23 @@ def render_markdown(
             f"![Price from {view.origin.name} by departure date](charts/{code}-dates.svg)",
             "",
         ]
-        lines += _tables(config, view)
+        lines += _route_table(config, view)
+        lines += _tables(config, view, report.today)
 
     footer = _footer(config, searches_used, month_used, searches_left, errors, notes)
     lines += ["---", "", footer, ""]
     return "\n".join(lines)
 
 
-def _summary_row(view: OriginView, today: date) -> str:
+def _summary_row(report: Report, view: OriginView) -> str:
     currency = view.origin.currency
     best = view.best
+    today = report.today
     if best is None:
-        return f"| {view.origin.label} | — | No fares on sale in the window yet | — | — | |"
-    dates = f"{date_span(best.outbound_date, best.return_date)} ({best.trip_days} days)"
-    if best.checked_on != today:
-        dates += f" · checked {short_date(best.checked_on)}"
+        return f"| {view.origin.label} | — | | {report.waiting_text(view).capitalize()} | — | — | |"
+    dates = trip_text(best)
+    if best.first_checked != today:
+        dates += f" · priced {short_date(best.first_checked)}"
     change = "first check" if view.change is None else signed_money(view.change, currency)
     lowest = view.lowest_seen
     lowest_text = money(lowest, currency) if lowest is not None else "—"
@@ -285,21 +267,22 @@ def _summary_row(view: OriginView, today: date) -> str:
     trend = sparkline([point.fare.price for point in view.trend[-TREND_POINTS:]])
     trend_cell = f"`{trend}`" if len(view.trend) > 1 else ""
     return (
-        f"| {view.origin.label} | **{money(best.price, currency)}** | {dates} | {change} | "
+        f"| {view.origin.label} | **{money(best.price, currency)}** | {best.route} | {dates} | {change} | "
         f"{lowest_text} | {trend_cell} |"
     )
 
 
 def alert_text(alert: Alert, details: Mapping[FareKey, DetailRecord]) -> str:
-    obs = alert.observation
-    currency = alert.origin.currency
+    fare = alert.itinerary
     text = (
-        f"**{alert.origin.label}:** {money(obs.price, currency)} for "
-        f"{date_span(obs.outbound_date, obs.return_date)} ({obs.trip_days} days). {alert.summary}."
+        f"**{alert.origin.label}:** {money(fare.price, fare.currency)} for {trip_text(fare)}, {fare.route} "
+        f"({legs_text(fare)}). {alert.summary}."
     )
-    record = details.get(obs.fare_key)
-    if record is not None:
-        text += f" {flight_text(record, currency)}"
+    for leg in fare.legs:
+        record = details.get(leg.fare_key)
+        if record is not None:
+            prefix = "" if fare.one_ticket else ("Out: " if leg.kind == "outbound" else "Home: ")
+            text += f" {prefix}{flight_text(record, fare.currency)}"
     return text
 
 
@@ -322,65 +305,95 @@ def flight_text(record: DetailRecord, currency: str) -> str:
     return text
 
 
-def _tables(config: Config, view: OriginView) -> list[str]:
+def _route_order(config: Config) -> list[tuple[str, str]]:
+    cities = [d.name for d in config.destinations]
+    same = [(city, city) for city in cities]
+    return same + [(a, b) for a in cities for b in cities if a != b]
+
+
+def _route_table(config: Config, view: OriginView) -> list[str]:
+    routes = view.options.by_route
+    if not routes:
+        return []
+    currency = view.origin.currency
+    lines = ["**Cheapest by route**", "", "| Route | Best fare | Dates | Tickets |", "|---|---:|---|---|"]
+    for into, out_of in _route_order(config):
+        fare = routes.get((into, out_of))
+        label = f"Round trip, {into}" if into == out_of else f"Into {into}, home from {out_of}"
+        if fare is None:
+            lines.append(f"| {label} | — | not priced yet | |")
+            continue
+        lines.append(f"| {label} | {money(fare.price, currency)} | {trip_text(fare)} | {legs_text(fare)} |")
+    lines.append("")
+    return lines
+
+
+def _tables(config: Config, view: OriginView, today: date) -> list[str]:
     currency = view.origin.currency
     lines = ["<details>", "<summary>Table view</summary>", ""]
-    for route in view.routes:
-        if len(view.routes) > 1:
-            lines += [f"**{route.destination}**", ""]
-        lines += _departure_table(config, route, currency)
-        lines += _history_table(route, currency)
-    if not any(route.series for route in view.routes):
+    fares = view.options.by_departure
+    if fares:
+        lines += [
+            "Cheapest way to go for each departure date.",
+            "",
+            "| Departs | Best fare | Back | Route |",
+            "|---|---:|---|---|",
+        ]
+        for fare in fares:
+            back = f"{short_date(fare.back)} ({fare.trip_days} days)"
+            lines.append(
+                f"| {short_date(fare.depart)} | {money(fare.price, currency)} | {back} | {fare.route} |"
+            )
+        lines.append("")
+    lines += _one_way_table(config, view, today)
+    if view.trend:
+        lines += [
+            "Best fare by day checked.",
+            "",
+            "| Checked | Best fare | Route | Dates | Priced on |",
+            "|---|---:|---|---|---|",
+        ]
+        for point in reversed(view.trend[-HISTORY_ROWS:]):
+            fare = point.fare
+            cells = [
+                short_date(point.day),
+                money(fare.price, currency),
+                fare.route,
+                trip_text(fare),
+                short_date(fare.first_checked),
+            ]
+            lines.append("| " + " | ".join(cells) + " |")
+        lines.append("")
+    if not fares and not view.trend:
         lines += ["No prices yet.", ""]
     lines += ["</details>", ""]
     return lines
 
 
-def _departure_table(config: Config, route: RouteView, currency: str) -> list[str]:
-    if not route.series:
+def _one_way_table(config: Config, view: OriginView, today: date) -> list[str]:
+    """One-way prices by date, out to and home from each city (latest fresh check)."""
+    columns: list[tuple[str, dict[date, Observation]]] = []
+    for kind, label in (("outbound", "To {}"), ("return", "Home from {}")):
+        for destination in config.destinations:
+            series = next(
+                (s for s in view.series if s.kind == kind and s.destination == destination.name), None
+            )
+            prices = series.prices_as_of(today, config.freshness_days) if series else ()
+            if prices:
+                columns.append((label.format(destination.name), {o.outbound_date: o for o in prices}))
+    if not columns:
         return []
-    lengths = [s.trip_days for s in route.series]
-    prices: dict[date, dict[int, int]] = {}
-    for view in route.series:
-        for obs in view.snapshot:
-            prices.setdefault(obs.outbound_date, {})[view.trip_days] = obs.price
-    cheapest = min((p for row in prices.values() for p in row.values()), default=None)
-    checked = ", ".join(
-        f"{s.trip_days}-day {short_date(s.latest.checked_on)}" for s in route.series if s.latest is not None
-    )
+    currency = view.origin.currency
+    days = sorted({day for _, prices in columns for day in prices})
     lines = [
-        f"Price by departure date and trip length (last checked: {checked}).",
+        "One-way prices by flight date.",
         "",
-        "| Departs | " + " | ".join(f"{n} days" for n in lengths) + " |",
-        "|---|" + "---:|" * len(lengths),
+        "| Date | " + " | ".join(name for name, _ in columns) + " |",
+        "|---|" + "---:|" * len(columns),
     ]
-    for day in sorted(prices):
-        cells = []
-        for n in lengths:
-            price = prices[day].get(n)
-            text = money(price, currency) if price is not None else "—"
-            cells.append(f"**{text}**" if price is not None and price == cheapest else text)
+    for day in days:
+        cells = [money(prices[day].price, currency) if day in prices else "—" for _, prices in columns]
         lines.append(f"| {short_date(day)} | " + " | ".join(cells) + " |")
-    lines.append("")
-    return lines
-
-
-def _history_table(route: RouteView, currency: str) -> list[str]:
-    if not route.trend:
-        return []
-    lines = [
-        "Best fare by day checked.",
-        "",
-        "| Checked | Best fare | Trip | Priced on |",
-        "|---|---:|---|---|",
-    ]
-    for point in reversed(route.trend[-HISTORY_ROWS:]):
-        fare = point.fare
-        lines.append(
-            f"| {short_date(point.day)} | {money(fare.price, currency)} | "
-            f"{date_span(fare.outbound_date, fare.return_date)} ({fare.trip_days} days) | "
-            f"{short_date(fare.checked_on)} |"
-        )
     lines.append("")
     return lines
 

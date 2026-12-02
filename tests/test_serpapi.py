@@ -173,3 +173,32 @@ def test_searches_left():
 def test_missing_key():
     with pytest.raises(SerpApiError, match="SERPAPI_API_KEY"):
         SerpApiClient("")
+
+
+def test_one_way_calendar_and_flight_lookup():
+    http = FakeHttp((200, {"prices": [{"outbound_date": "2027-10-15", "price": 402}]}))
+    result = client(http).calendar(
+        **{**CALENDAR_ARGS, "departure_id": "KIX", "arrival_id": "LAX", "trip_days": None}
+    )
+    assert [(p.outbound_date, p.return_date, p.price) for p in result.prices] == [
+        (date(2027, 10, 15), None, 402)
+    ]
+    params = http.params()
+    assert params["type"] == "2" and "round_trip_days" not in params
+    assert (params["departure_id"], params["arrival_id"]) == ("KIX", "LAX")
+
+    http = FakeHttp((200, {"best_flights": [{"price": 402, "flights": [{"airline": "ZIPAIR"}]}]}))
+    flight = client(http).flights(
+        departure_id="KIX",
+        arrival_id="LAX",
+        outbound_date=date(2027, 10, 15),
+        return_date=None,
+        currency="USD",
+        country="us",
+        adults=1,
+        travel_class=1,
+        stops=0,
+    )
+    assert flight.price == 402 and flight.airlines == ("ZIPAIR",)
+    params = http.params()
+    assert params["type"] == "2" and "return_date" not in params

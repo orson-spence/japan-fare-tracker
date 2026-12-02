@@ -14,7 +14,7 @@ from .config import Config, ConfigError, load_config
 from .dashboard import write_dashboard
 from .fmt import long_date, window_text
 from .notify import Message, channels_from_env, send_all
-from .plan import lengths_for, monthly_searches, plan_queries
+from .plan import monthly_searches, plan_queries
 from .run import run_daily
 from .serpapi import SerpApiClient
 from .store import load_details, load_observations
@@ -91,17 +91,18 @@ def _plan(config: Config, today: date) -> int:
     queries = plan_queries(config, today)
     print(f"Today ({long_date(today)}): {len(queries)} calendar search{'es' if len(queries) != 1 else ''}")
     for query in queries:
-        print(f"  {query.describe()} · departures {window_text(query.date_from, query.date_to)}")
+        print(f"  {query.describe()} · {window_text(query.date_from, query.date_to)}")
+    print(
+        f"Everything ({config.searches_per_refresh} searches) is re-priced every {config.refresh_days} "
+        f"day{'s' if config.refresh_days != 1 else ''}; round trips use the next trip length each time."
+    )
     trip = config.trip
-    whole_window = trip.depart_to + timedelta(days=max(trip.lengths)) - timedelta(days=trip.horizon_days)
+    whole_window = trip.depart_to + timedelta(days=trip.lengths[-1] - trip.horizon_days)
     if whole_window > today:
         print(
-            f"Google prices trips up to {trip.horizon_days} days ahead, so later dates are added as they "
+            f"Google prices flights up to {trip.horizon_days} days ahead, so later dates are added as they "
             f"come into range; the whole window is covered from {long_date(whole_window)}."
         )
-    if config.refresh_days > 1:
-        tomorrow = ", ".join(f"{n}-day" for n in lengths_for(config, today + timedelta(days=1)))
-        print(f"Each trip length is re-priced every {config.refresh_days} days (tomorrow: {tomorrow}).")
 
     cap = config.daily_search_cap
     busiest = max(len(plan_queries(config, today + timedelta(days=i))) for i in range(31))
@@ -112,13 +113,17 @@ def _plan(config: Config, today: date) -> int:
     if busiest > cap:
         print(
             f"WARNING: these settings need {busiest} calendar searches a day but the budget allows {cap}, "
-            "so some checks will be skipped. Lower lengths_per_day or raise budget.searches_per_month."
+            "so some will be skipped. Lower search.searches_per_day or raise budget.searches_per_month."
         )
     elif busiest + lookups > cap:
-        print(f"Worst day: {busiest} calendar + up to {cap - busiest} flight lookups (capped at {cap}).")
+        spare = cap - busiest
+        print(
+            f"Busiest day: {busiest} calendar searches, leaving {spare} for flight lookups on alerts "
+            f"(capped at {cap} a day)."
+        )
     else:
         print(
-            f"Worst day: {busiest} calendar + {lookups} flight lookups = {busiest + lookups}, within {cap}."
+            f"Busiest day: {busiest} calendar + {lookups} flight lookups = {busiest + lookups}, within {cap}."
         )
     print("SerpApi plans: Free 250 searches/month · Starter $25 for 1,000 · Developer $75 for 5,000.")
     return 0

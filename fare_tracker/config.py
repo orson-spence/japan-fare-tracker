@@ -64,7 +64,6 @@ class Trip:
     depart_to: date
     return_by: date | None
     lengths: tuple[int, ...]
-    lengths_per_day: int
     adults: int
     cabin: str
     max_stops: str | int
@@ -88,6 +87,26 @@ class Details:
 
 
 @dataclass(frozen=True)
+class Search:
+    """What gets priced for every origin and destination, and how many calendar searches a day.
+
+    Round trips are one search per destination (one trip length at a time). One-way flights are
+    two searches per destination (out and home) and cover every trip length at once, which is
+    what makes "fly into one city, home from another" possible.
+    """
+
+    round_trips: bool = True
+    one_ways: bool = True
+    searches_per_day: int = 6
+
+    @property
+    def kinds(self) -> tuple[str, ...]:
+        return (("round_trip",) if self.round_trips else ()) + (
+            ("outbound", "return") if self.one_ways else ()
+        )
+
+
+@dataclass(frozen=True)
 class Config:
     trip: Trip
     origins: tuple[Origin, ...]
@@ -96,6 +115,12 @@ class Config:
     details: Details
     timezone: str
     searches_per_month: int = 250
+    search: Search = Search()
+
+    @property
+    def searches_per_refresh(self) -> int:
+        """Calendar searches needed to re-price everything once."""
+        return len(self.origins) * len(self.destinations) * len(self.search.kinds)
 
     @property
     def daily_search_cap(self) -> int:
@@ -116,8 +141,8 @@ class Config:
 
     @property
     def refresh_days(self) -> int:
-        """Days it takes to re-price every trip length once (1 when all are checked daily)."""
-        return math.ceil(len(self.trip.lengths) / self.trip.lengths_per_day)
+        """Days it takes to re-price everything once at ``searches_per_day``."""
+        return max(1, math.ceil(self.searches_per_refresh / self.search.searches_per_day))
 
     @property
     def freshness_days(self) -> int:
@@ -180,7 +205,16 @@ def parse_config(raw: Mapping[str, Any]) -> Config:
     if budget < 31:
         raise ConfigError("budget.searches_per_month must be at least 31 (one search a day)")
 
-    return Config(trip, origins, destinations, alerts, details, timezone, budget)
+    search_raw = _table(raw, "search", required=False)
+    search = Search(
+        round_trips=_bool(search_raw.get("round_trips", True), "search.round_trips"),
+        one_ways=_bool(search_raw.get("one_ways", True), "search.one_ways"),
+        searches_per_day=_positive_int(search_raw.get("searches_per_day", 6), "search.searches_per_day"),
+    )
+    if not search.kinds:
+        raise ConfigError("search.round_trips and search.one_ways can't both be false")
+
+    return Config(trip, origins, destinations, alerts, details, timezone, budget, search)
 
 
 def _trip(raw: Mapping[str, Any]) -> Trip:
@@ -189,15 +223,11 @@ def _trip(raw: Mapping[str, Any]) -> Trip:
         raise ConfigError("trip.trip_lengths needs at least one trip length (in days)")
     _unique((str(n) for n in lengths), "trip length")
 
-    per_day_raw = raw.get("lengths_per_day")
-    per_day = len(lengths) if per_day_raw is None else _positive_int(per_day_raw, "trip.lengths_per_day")
-
     trip = Trip(
         depart_from=_date(raw, "depart_from", "trip"),
         depart_to=_date(raw, "depart_to", "trip"),
         return_by=_date(raw, "return_by", "trip", required=False),
-        lengths=lengths,
-        lengths_per_day=min(per_day, len(lengths)),
+        lengths=tuple(sorted(lengths)),
         adults=_positive_int(raw.get("adults", 1), "trip.adults"),
         cabin=str(_choice(raw.get("cabin", "economy"), CABINS, "trip.cabin")),
         max_stops=_choice(raw.get("max_stops", "any"), STOPS, "trip.max_stops"),

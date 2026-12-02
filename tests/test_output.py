@@ -155,6 +155,7 @@ def test_demo_run_writes_everything(config, tmp_path):
             ET.fromstring((tmp_path / "charts" / f"{code}-{kind}.svg").read_text())
     dashboard = (tmp_path / "DASHBOARD.md").read_text()
     assert "| Los Angeles (LAX) | **$" in dashboard and "charts/BNE-dates.svg" in dashboard
+    assert "Into Tokyo, home from Osaka/Kyoto" in dashboard and "One-way prices by flight date" in dashboard
     assert result.message.title.startswith("Japan fares")
     assert all(view.best is not None for view in result.report.origins)
 
@@ -169,14 +170,23 @@ class Recorder:
         self.messages.append(message)
 
 
-def test_daily_run_notifies_and_reruns_are_idempotent(config, tmp_path):
+def test_daily_run_notifies_and_a_same_day_rerun_spends_nothing(config, tmp_path):
     client = FakeClient(START)
     channel = Recorder()
-    run_daily(config, client, root=tmp_path, today=START, channels=[channel], log=lambda _: None)
+    first = run_daily(config, client, root=tmp_path, today=START, channels=[channel], log=lambda _: None)
     count = len(load_observations(tmp_path / "data"))
-    result = run_daily(config, client, root=tmp_path, today=START, channels=[channel], log=lambda _: None)
+    again = run_daily(config, client, root=tmp_path, today=START, channels=[channel], log=lambda _: None)
+    assert first.searches_used == 8 and again.searches_used == 0  # the day's 8 are already spent
     assert len(load_observations(tmp_path / "data")) == count
-    assert len(channel.messages) == 2 and result.notified and result.prices_saved == count
+    assert len(channel.messages) == 2 and again.notified
+
+
+def test_first_days_say_prices_are_still_being_collected(config, tmp_path):
+    # Day one prices only the one-way flights out, so there's no complete trip yet.
+    result = run_daily(config, FakeClient(START), root=tmp_path, today=START, log=lambda _: None)
+    assert all(view.best is None for view in result.report.origins)
+    assert "LAX: still collecting prices (a full comparison takes up to 3 days)" in result.message.body
+    assert "Still collecting prices" in (tmp_path / "DASHBOARD.md").read_text()
 
 
 def test_alerts_only_mode_stays_quiet_without_alerts(raw_config, tmp_path):
@@ -199,14 +209,14 @@ def test_budget_guard_and_errors(config, tmp_path):
     client = FakeClient(START, searches=2)
     result = run_daily(config, client, root=tmp_path, today=START, log=lambda _: None)
     assert result.searches_used == 2
-    assert any("Out of SerpApi searches; skipped 2" in e for e in result.errors)
+    assert any("Out of SerpApi searches; skipped 6" in e for e in result.errors)
 
     class Broken(FakeClient):
         def calendar(self, **kwargs):
             raise SerpApiError("google_flights_calendar: Invalid API key.")
 
     result = run_daily(config, Broken(START), root=tmp_path / "b", today=START, log=lambda _: None)
-    assert result.prices_saved == 0 and len(result.errors) == 4
+    assert result.prices_saved == 0 and len(result.errors) == 8
     assert result.message.title == "Japan fares: today's check failed"
 
 
@@ -219,7 +229,7 @@ def test_a_month_of_runs_stays_within_the_search_budget(config, tmp_path):
         per_day.append(result.searches_used)
     assert max(per_day) <= config.daily_search_cap == 8
     assert sum(per_day) <= config.searches_per_month
-    assert min(per_day) >= 4  # every city still gets its daily check
+    assert min(per_day) == 8  # every day gets its full share of price checks
 
 
 def test_daily_cap_covers_manual_reruns(raw_config, tmp_path):
@@ -230,9 +240,9 @@ def test_daily_cap_covers_manual_reruns(raw_config, tmp_path):
     client = FakeClient(START, searches=10_000)
     first = run_daily(config, client, root=tmp_path, today=START, log=lambda _: None)
     again = run_daily(config, client, root=tmp_path, today=START, log=lambda _: None)
-    assert first.searches_used == 4 and again.searches_used == 0
-    assert again.errors == [] and "Daily search limit reached" in again.notes[0]
-    assert "skipped 4" in again.notes[0]
+    assert first.searches_used == 4 and "skipped 4" in first.notes[-1]
+    assert again.searches_used == 0 and again.errors == []
+    assert "Daily search limit reached" in again.notes[0] and "skipped 8" in again.notes[0]
     tomorrow = run_daily(config, client, root=tmp_path, today=START + timedelta(days=1), log=lambda _: None)
     assert tomorrow.searches_used == 4
 
@@ -242,7 +252,8 @@ def test_cli_plan_and_missing_key(capsys, monkeypatch):
     assert cli.main(["--config", config_path, "plan"]) == 0
     out = capsys.readouterr().out
     assert "Budget: 250 searches a month, so at most 8 a day." in out
-    assert "= 8, within 8" in out
+    assert "Busiest day: 8 calendar searches, leaving 0 for flight lookups" in out
+    assert "Everything (24 searches) is re-priced every 3 days" in out
     monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
     assert cli.main(["--config", config_path, "run"]) == 2
 
@@ -269,7 +280,7 @@ def test_searches_reaching_past_googles_horizon_are_trimmed(raw_config, tmp_path
     result = run_daily(
         parse_config(raw), FakeClient(START), root=tmp_path / "x", today=START, log=lambda _: None
     )
-    assert result.prices_saved == 0 and len(result.notes) == 4
+    assert result.prices_saved == 0 and len(result.notes) == 8
     assert "no prices returned (Google Flights Calendar hasn't returned any results" in result.notes[0]
     assert "hasn't returned any results" in result.message.body
 
@@ -279,4 +290,4 @@ def test_before_the_window_is_in_range_no_searches_are_spent(config, tmp_path):
     client = FakeClient(early)
     result = run_daily(config, client, root=tmp_path, today=early, log=lambda _: None)
     assert result.searches_used == 0 and client.calls == []
-    assert "come into range on Thu, Nov 19, 2026" in result.notes[0]
+    assert "first flights in your window come into range on Thu, Nov 5, 2026" in result.notes[0]

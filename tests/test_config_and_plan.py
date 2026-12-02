@@ -8,28 +8,34 @@ import pytest
 
 from fare_tracker.config import ConfigError, parse_config
 from fare_tracker.plan import (
+    all_jobs,
     chunks,
-    departure_range,
+    date_range,
     first_searchable_day,
-    lengths_for,
+    jobs_for,
     monthly_searches,
     plan_queries,
+    round_trip_length,
 )
 
 from .conftest import small_config
 
+DEC1 = date(2026, 12, 1)
+
 
 def test_default_config(config):
     assert [o.code for o in config.origins] == ["LAX", "JFK", "JAX", "BNE"]
-    assert config.trip.lengths == (14, 15, 16, 17, 18)
-    assert config.trip.lengths_per_day == 1
-    assert config.refresh_days == 5 and config.freshness_days == 6
-    assert config.destinations[0].arrival_id == "/m/03_3d"  # all of Japan in one search
-    assert config.trip.horizon_days == 330
+    assert [(d.name, d.search_id) for d in config.destinations] == [
+        ("Tokyo", "/m/07dfk"),
+        ("Osaka/Kyoto", "KIX"),
+    ]
+    assert config.trip.lengths == (14, 15, 16, 17, 18) and config.trip.horizon_days == 330
+    assert config.search.kinds == ("round_trip", "outbound", "return")
+    assert config.searches_per_refresh == 24 and config.search.searches_per_day == 8
+    assert config.refresh_days == 3 and config.freshness_days == 4
+    assert config.searches_per_month == 250 and config.daily_search_cap == 8
     assert {o.currency for o in config.origins} == {"USD"}
     assert [o.country for o in config.origins] == ["us", "us", "us", "au"]
-    assert config.travel_class == 1 and config.stops == 0
-    assert config.searches_per_month == 250 and config.daily_search_cap == 8
 
 
 def test_budget_must_allow_a_search_a_day(raw_config):
@@ -50,6 +56,8 @@ def test_budget_must_allow_a_search_a_day(raw_config):
         ("trip", "adults", True, "whole number"),
         ("trip", "cabin", "lie-flat", "trip.cabin"),
         ("trip", "max_stops", 5, "trip.max_stops"),
+        ("search", "searches_per_day", 0, "search.searches_per_day"),
+        ("search", "one_ways", "yes", "true or false"),
         ("alerts", "notify", "hourly", "alerts.notify"),
         ("schedule", "timezone", "Mars/Olympus", "time zone"),
     ],
@@ -61,10 +69,17 @@ def test_bad_values_are_explained(raw_config, section, key, value, message):
         parse_config(raw)
 
 
+def test_something_has_to_be_searched(raw_config):
+    raw = copy.deepcopy(raw_config)
+    raw["search"].update(round_trips=False, one_ways=False)
+    with pytest.raises(ConfigError, match="can't both be false"):
+        parse_config(raw)
+
+
 @pytest.mark.parametrize(
     ("value", "accepted", "message"),
     [
-        ("/m/07dfk", "/m/07dfk", None),
+        ("/m/03_3d", "/m/03_3d", None),
         ("kix", "KIX", None),
         ("NRT,HND,KIX", None, "takes one destination"),
         ("Tokyo", None, "3-letter airport code"),
@@ -88,44 +103,54 @@ def test_duplicate_origin(raw_config):
         parse_config(raw)
 
 
-def test_dates_given_as_strings_and_lengths_per_day_defaults_to_all(raw_config):
-    raw = copy.deepcopy(raw_config)
-    raw["trip"]["depart_from"] = "2027-10-01"
-    del raw["trip"]["lengths_per_day"]
-    config = parse_config(raw)
-    assert config.trip.depart_from == date(2027, 10, 1)
-    assert config.trip.lengths_per_day == 5 and config.refresh_days == 1
+def test_every_search_runs_once_per_refresh_and_every_origin_daily(config):
+    days = [DEC1 + timedelta(days=i) for i in range(config.refresh_days)]
+    seen = Counter(job for day in days for job in jobs_for(config, day))
+    assert set(seen) == set(all_jobs(config)) and set(seen.values()) == {1}
+    for day in days:
+        assert {job.origin.code for job in jobs_for(config, day)} == {"LAX", "JFK", "JAX", "BNE"}
 
 
-def test_rotation_prices_every_length_once_per_cycle(config):
-    start = date(2026, 12, 1)
-    seen = [lengths_for(config, start + timedelta(days=i)) for i in range(5)]
-    assert all(len(day) == 1 for day in seen)
-    assert sorted(n for day in seen for n in day) == [14, 15, 16, 17, 18]
+def test_round_trips_rotate_through_the_lengths(config):
+    lengths = {round_trip_length(config, DEC1 + timedelta(days=i * config.refresh_days)) for i in range(5)}
+    assert lengths == {14, 15, 16, 17, 18}
 
 
-def test_rotation_with_two_lengths_a_day(raw_config):
-    config = small_config(raw_config, lengths_per_day=2)
-    counts = Counter(n for i in range(5) for n in lengths_for(config, date(2026, 12, 1) + timedelta(days=i)))
-    assert counts == {14: 2, 15: 2, 16: 2, 17: 2, 18: 2}
+def test_date_ranges_stay_inside_googles_horizon(raw_config):
+    config = small_config(raw_config)
+    # Dec 1, 2026 + 330 days = Oct 27, 2027.
+    assert date_range(config, "round_trip", 14, DEC1) == (date(2027, 10, 1), date(2027, 10, 13))
+    assert date_range(config, "outbound", 0, DEC1) == (date(2027, 10, 1), date(2027, 10, 27))
+    assert date_range(config, "return", 0, DEC1) == (date(2027, 10, 15), date(2027, 10, 27))
+    # Once everything is in range, the window itself is the limit: returns run to Nov 15 + 18 days.
+    assert date_range(config, "return", 0, date(2027, 2, 1)) == (date(2027, 10, 15), date(2027, 12, 3))
+    trimmed = small_config(raw_config, return_by=date(2027, 11, 15))
+    assert date_range(trimmed, "return", 0, date(2027, 2, 1)) == (date(2027, 10, 15), date(2027, 11, 15))
+    assert date_range(trimmed, "outbound", 0, date(2027, 2, 1)) == (date(2027, 10, 1), date(2027, 11, 1))
+    assert date_range(config, "outbound", 0, date(2027, 11, 20)) is None
 
 
-def test_departure_range_stays_inside_googles_horizon(raw_config):
-    config = small_config(raw_config, return_by=date(2027, 11, 15))
-    # Dec 1, 2026 + 330 days = Oct 27, 2027: the last 14-day trip leaves Oct 13.
-    assert departure_range(config, 14, date(2026, 12, 1)) == (date(2027, 10, 1), date(2027, 10, 13))
-    assert departure_range(config, 18, date(2026, 12, 1)) == (date(2027, 10, 1), date(2027, 10, 9))
-    # Closer in, return_by and "not in the past" are what trim the range.
-    assert departure_range(config, 14, date(2027, 10, 10)) == (date(2027, 10, 11), date(2027, 11, 1))
-    assert departure_range(config, 14, date(2027, 11, 2)) is None
-
-
-def test_first_searchable_day(config):
-    # Nothing in range yet on Oct 1, 2026: Oct 1 + 14 days, minus 330, is Nov 19, 2026.
-    assert first_searchable_day(config, date(2026, 10, 1)) == date(2026, 11, 19)
+def test_first_searchable_day(raw_config, config):
+    # One-way flights out come into range first: Oct 1, 2027 minus 330 days is Nov 5, 2026.
+    assert first_searchable_day(config, date(2026, 10, 1)) == date(2026, 11, 5)
     assert plan_queries(config, date(2026, 10, 1)) == []
-    assert first_searchable_day(config, date(2026, 12, 1)) is None  # already searchable
+    round_trips_only = small_config(raw_config, search={"one_ways": False})
+    assert first_searchable_day(round_trips_only, date(2026, 10, 1)) == date(2026, 11, 19)
+    assert first_searchable_day(config, DEC1) is None
     assert first_searchable_day(config, date(2027, 12, 1)) is None  # window has passed
+
+
+def test_queries_point_the_right_way(config):
+    queries = [q for i in range(3) for q in plan_queries(config, DEC1 + timedelta(days=i))]
+    by_kind = {q.kind: q for q in queries if q.origin.code == "LAX" and q.destination.name == "Tokyo"}
+    assert (by_kind["outbound"].departure_id, by_kind["outbound"].arrival_id) == ("LAX", "/m/07dfk")
+    assert (by_kind["return"].departure_id, by_kind["return"].arrival_id) == ("/m/07dfk", "LAX")
+    assert by_kind["round_trip"].trip_days in config.trip.lengths and by_kind["outbound"].trip_days == 0
+
+
+def test_default_plan_fits_the_free_tier(config):
+    assert len(plan_queries(config, DEC1)) == 8
+    assert monthly_searches(config, DEC1) == 240
 
 
 def test_chunks_split_long_ranges():
@@ -133,15 +158,3 @@ def test_chunks_split_long_ranges():
     assert parts[0] == (date(2027, 1, 1), date(2027, 3, 1))
     assert parts[-1][1] == date(2027, 4, 10)
     assert all((b - a).days < 60 for a, b in parts)
-
-
-def test_default_plan_fits_the_free_tier(config):
-    today = date(2026, 12, 1)
-    queries = plan_queries(config, today)
-    assert len(queries) == 4
-    assert {q.origin.code for q in queries} == {"LAX", "JFK", "JAX", "BNE"}
-    # Today's length is 15 days, so departures run Oct 1 – Oct 12 (returns by Oct 27).
-    assert {q.trip_days for q in queries} == {15}
-    assert all((q.date_from, q.date_to) == (date(2027, 10, 1), date(2027, 10, 12)) for q in queries)
-    assert all(q.destination.arrival_id == "/m/03_3d" for q in queries)
-    assert monthly_searches(config, today) == 120

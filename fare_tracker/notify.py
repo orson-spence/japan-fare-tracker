@@ -16,8 +16,8 @@ from dataclasses import dataclass, field
 from email.message import EmailMessage
 from typing import Protocol
 
-from .analysis import OriginView, Report
-from .dashboard import alert_text, flight_text
+from .analysis import Alert, OriginView, Report
+from .dashboard import alert_text, flight_text, legs_text
 from .fmt import date_span, money, short_date, sparkline
 from .store import DetailRecord, FareKey
 
@@ -51,7 +51,7 @@ def build_message(
     if report.alerts:
         first = report.alerts[0]
         title = (
-            f"Japan fares: {first.origin.code} {money(first.observation.price, first.origin.currency)}, "
+            f"Japan fares: {first.origin.code} {money(first.itinerary.price, first.origin.currency)}, "
             f"{first.reasons[0]}"
         )
         if len(report.alerts) > 1:
@@ -82,14 +82,15 @@ def build_message(
 def _origin_line(view: OriginView, report: Report) -> str:
     best = view.best
     if best is None:
-        return f"{view.origin.code}: no fares on sale in the window yet"
+        return f"{view.origin.code}: {report.waiting_text(view)}"
     currency = view.origin.currency
     parts = [f"{view.origin.code} {money(best.price, currency)}"]
     if view.change:
         parts[0] += f" {'▼' if view.change < 0 else '▲'}{money(abs(view.change), currency)}"
-    parts.append(f"{date_span(best.outbound_date, best.return_date)} ({best.trip_days}d)")
-    if best.checked_on != report.today:
-        parts.append(f"checked {short_date(best.checked_on)}")
+    parts.append(best.route)
+    parts.append(f"{date_span(best.depart, best.back)} ({best.trip_days}d)")
+    if best.first_checked != report.today:
+        parts.append(f"priced {short_date(best.first_checked)}")
     if len(view.trend) > 1:
         parts.append(sparkline([point.fare.price for point in view.trend[-TREND_POINTS:]]))
     return " · ".join(parts)
@@ -104,17 +105,17 @@ def _md_origin_lines(report: Report) -> list[str]:
     return lines
 
 
-def _plain_alert(alert, details: Mapping[FareKey, DetailRecord]) -> str:
-    obs = alert.observation
-    currency = alert.origin.currency
-    dates = date_span(obs.outbound_date, obs.return_date)
+def _plain_alert(alert: Alert, details: Mapping[FareKey, DetailRecord]) -> str:
+    fare = alert.itinerary
+    dates = f"{date_span(fare.depart, fare.back)} ({fare.trip_days}d; {legs_text(fare)})"
     text = (
-        f"{alert.origin.code} {money(obs.price, currency)} for {dates} "
-        f"({obs.trip_days}d): {alert.summary.lower()}."
+        f"{alert.origin.code} {money(fare.price, fare.currency)}, {fare.route}, {dates}: "
+        f"{alert.summary.lower()}."
     )
-    record = details.get(obs.fare_key)
-    if record is not None:
-        text += f" {flight_text(record, currency)}"
+    for leg in fare.legs:
+        record = details.get(leg.fare_key)
+        if record is not None:
+            text += f" {flight_text(record, fare.currency)}"
     return text
 
 

@@ -4,6 +4,12 @@
   day means old files never change, so the repo's git history stays small.
 - ``data/details.csv``: airline/stops lookups for fares that triggered an alert.
 - ``data/runs.csv``: one line per run (searches used and left, errors).
+
+Each price has a ``kind``: ``round_trip`` (``trip_days`` long, departing ``outbound_date``),
+``outbound`` (one-way from the origin to the destination on ``outbound_date``) or ``return``
+(one-way from the destination home to the origin on ``outbound_date``). ``origin`` is always
+the traveler's home airport and ``destination`` the city in Japan. Rows written before the
+``kind`` column existed are round trips.
 """
 
 from __future__ import annotations
@@ -18,13 +24,14 @@ from pathlib import Path
 
 from .serpapi import FlightDetails
 
-SeriesKey = tuple[str, str, int]  # (origin code, destination name, trip days)
-FareKey = tuple[str, str, int, date, "date | None", int]
+SeriesKey = tuple[str, str, str, int]  # (origin code, destination name, kind, trip days)
+FareKey = tuple[str, str, str, int, date, "date | None", int]
 
 CALENDAR_FIELDS = (
     "checked_on",
     "origin",
     "destination",
+    "kind",
     "trip_days",
     "outbound_date",
     "return_date",
@@ -36,6 +43,7 @@ DETAIL_FIELDS = (
     "checked_on",
     "origin",
     "destination",
+    "kind",
     "trip_days",
     "outbound_date",
     "return_date",
@@ -67,16 +75,18 @@ class Observation:
     price: int
     currency: str
     low_price: bool = False
+    kind: str = "round_trip"
 
     @property
     def series(self) -> SeriesKey:
-        return (self.origin, self.destination, self.trip_days)
+        return (self.origin, self.destination, self.kind, self.trip_days)
 
     @property
     def fare_key(self) -> FareKey:
         return (
             self.origin,
             self.destination,
+            self.kind,
             self.trip_days,
             self.outbound_date,
             self.return_date,
@@ -97,12 +107,29 @@ class DetailRecord:
     price: int
     currency: str
     flight: FlightDetails
+    kind: str = "round_trip"
+
+    @classmethod
+    def for_fare(cls, checked_on: date, fare: Observation, flight: FlightDetails) -> DetailRecord:
+        return cls(
+            checked_on,
+            fare.origin,
+            fare.destination,
+            fare.trip_days,
+            fare.outbound_date,
+            fare.return_date,
+            fare.price,
+            fare.currency,
+            flight,
+            fare.kind,
+        )
 
     @property
     def fare_key(self) -> FareKey:
         return (
             self.origin,
             self.destination,
+            self.kind,
             self.trip_days,
             self.outbound_date,
             self.return_date,
@@ -122,7 +149,7 @@ def save_observations(data_dir: Path, observations: Sequence[Observation]) -> No
         path = data_dir / "calendar" / f"{day.isoformat()}.csv"
         replaced = {o.series for o in new}
         kept = [o for o in _read(path, _to_observation) if o.series not in replaced]
-        rows = sorted([*kept, *new], key=lambda o: (o.origin, o.destination, o.trip_days, o.outbound_date))
+        rows = sorted([*kept, *new], key=lambda o: (*o.series, o.outbound_date))
         _write(path, CALENDAR_FIELDS, (_from_observation(o) for o in rows))
 
 
@@ -144,6 +171,7 @@ def _to_observation(row: dict[str, str]) -> Observation:
         price=int(row["price"]),
         currency=row["currency"],
         low_price=row.get("low_price") == "1",
+        kind=row.get("kind") or "round_trip",
     )
 
 
@@ -152,6 +180,7 @@ def _from_observation(obs: Observation) -> dict[str, object]:
         "checked_on": obs.checked_on.isoformat(),
         "origin": obs.origin,
         "destination": obs.destination,
+        "kind": obs.kind,
         "trip_days": obs.trip_days,
         "outbound_date": obs.outbound_date.isoformat(),
         "return_date": obs.return_date.isoformat() if obs.return_date else "",
@@ -200,6 +229,7 @@ def _to_detail(row: dict[str, str]) -> DetailRecord:
         price=int(row["price"]),
         currency=row["currency"],
         flight=flight,
+        kind=row.get("kind") or "round_trip",
     )
 
 
@@ -209,6 +239,7 @@ def _from_detail(record: DetailRecord) -> dict[str, object]:
         "checked_on": record.checked_on.isoformat(),
         "origin": record.origin,
         "destination": record.destination,
+        "kind": record.kind,
         "trip_days": record.trip_days,
         "outbound_date": record.outbound_date.isoformat(),
         "return_date": record.return_date.isoformat() if record.return_date else "",

@@ -93,8 +93,8 @@ def run_daily(
         opens = first_searchable_day(config, today)
         if opens is not None:
             notes.append(
-                f"Nothing to check yet: Google prices trips up to {config.trip.horizon_days} days ahead, "
-                f"and the first trips in your window come into range on {long_date(opens)}."
+                f"Nothing to check yet: Google prices flights up to {config.trip.horizon_days} days ahead, "
+                f"and the first flights in your window come into range on {long_date(opens)}."
             )
         else:
             notes.append("Nothing to check: the departure window has passed. You can disable the workflow.")
@@ -112,11 +112,11 @@ def run_daily(
         used += 1
         try:
             result = client.calendar(
-                departure_id=query.origin.code,
-                arrival_id=query.destination.arrival_id,
+                departure_id=query.departure_id,
+                arrival_id=query.arrival_id,
                 date_from=query.date_from,
                 date_to=query.date_to,
-                trip_days=query.trip_days,
+                trip_days=query.trip_days or None,
                 currency=query.origin.currency,
                 country=query.origin.country,
                 adults=config.adults_for(query.origin),
@@ -127,7 +127,7 @@ def run_daily(
             errors.append(f"{query.describe()}: {exc}")
             continue
         prices = result.prices
-        log(f"{query.describe()}: {len(prices)} departure dates priced")
+        log(f"{query.describe()}: {len(prices)} dates priced")
         if not prices:
             notes.append(f"{query.describe()}: no prices returned ({result.note}).")
         fresh.extend(
@@ -141,6 +141,7 @@ def run_daily(
                 price=price.price,
                 currency=query.origin.currency,
                 low_price=price.low_price,
+                kind=query.kind,
             )
             for price in prices
         )
@@ -203,47 +204,41 @@ def _look_up_alert_flights(
     budget: int,
     errors: list[str],
 ) -> int:
-    """Fetch airline/stops for alerted fares not looked up before. Returns searches used."""
+    """Fetch airline/stops for each leg of alerted itineraries not looked up before.
+
+    A round-trip ticket is one lookup; two one-way tickets are one lookup each. Returns searches used.
+    """
     if not config.details.lookup_on_alert:
         return 0
     limit = min(budget, config.details.max_lookups_per_run)
     spent = 0
     for alert in report.alerts:
-        obs = alert.observation
-        if spent >= limit:
-            break
-        if obs.fare_key in details or obs.return_date is None:
-            continue
-        destination = next(d for d in config.destinations if d.name == obs.destination)
-        spent += 1
-        try:
-            flight = client.flights(
-                departure_id=obs.origin,
-                arrival_id=destination.arrival_id,
-                outbound_date=obs.outbound_date,
-                return_date=obs.return_date,
-                currency=obs.currency,
-                country=alert.origin.country,
-                adults=config.adults_for(alert.origin),
-                travel_class=config.travel_class,
-                stops=config.stops,
-            )
-        except SerpApiError as exc:
-            errors.append(f"Flight details for {obs.origin} {obs.outbound_date}: {exc}")
-            continue
-        if flight is None:
-            continue
-        record = DetailRecord(
-            today,
-            obs.origin,
-            obs.destination,
-            obs.trip_days,
-            obs.outbound_date,
-            obs.return_date,
-            obs.price,
-            obs.currency,
-            flight,
-        )
-        save_detail(data_dir, record)
-        details[record.fare_key] = record
+        for leg in alert.itinerary.legs:
+            if spent >= limit:
+                return spent
+            if leg.fare_key in details:
+                continue
+            city = next(d for d in config.destinations if d.name == leg.destination).search_id
+            from_id, to_id = (city, leg.origin) if leg.kind == "return" else (leg.origin, city)
+            spent += 1
+            try:
+                flight = client.flights(
+                    departure_id=from_id,
+                    arrival_id=to_id,
+                    outbound_date=leg.outbound_date,
+                    return_date=leg.return_date if leg.kind == "round_trip" else None,
+                    currency=leg.currency,
+                    country=alert.origin.country,
+                    adults=config.adults_for(alert.origin),
+                    travel_class=config.travel_class,
+                    stops=config.stops,
+                )
+            except SerpApiError as exc:
+                errors.append(f"Flight details for {from_id} → {to_id} on {leg.outbound_date}: {exc}")
+                continue
+            if flight is None:
+                continue
+            record = DetailRecord.for_fare(today, leg, flight)
+            save_detail(data_dir, record)
+            details[record.fare_key] = record
     return spent

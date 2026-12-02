@@ -8,16 +8,12 @@ depart_to = 2027-11-15
 # Uncomment if the whole trip has to be over by a date (drops later returns).
 # return_by = 2027-11-30
 
-# Round-trip lengths in days. Each length is one search per origin.
+# Trip lengths in days.
 trip_lengths = [14, 15, 16, 17, 18]
 
-# How many of those lengths to price per origin each day. 1 keeps the tracker well
-# inside 250 searches a month; each length is then re-priced every 5 days.
-lengths_per_day = 1
-
-# Google only prices trips that return within about 331 days, and a search that reaches
-# past that returns nothing. Each search is trimmed to end inside this many days, so later
-# dates in the window are picked up on their own as they come into range.
+# Google only prices flights up to about 331 days ahead, and a search that reaches past
+# that returns nothing. Searches are trimmed to end inside this many days, so later dates
+# in the window are picked up on their own as they come into range.
 horizon_days = 330
 
 currency = "USD"      # every fare is shown in this currency
@@ -26,10 +22,21 @@ adults = 1            # fares are per person at 1; Google shows the total for mo
 cabin = "economy"     # economy | premium_economy | business | first
 max_stops = "any"     # "any", or 0 (nonstop only), 1, 2
 
+[search]
+# What to price for every home city and destination:
+#   round_trips: a round-trip ticket (one trip length per search, rotating 14 → 18).
+#   one_ways: one-way tickets out and home, which cover every trip length at once and let a
+#             trip land in one city and leave from another (into Tokyo, home from Osaka).
+round_trips = true
+one_ways = true
+# Calendar searches a day. Everything above is 24 searches (4 home cities × 2 destinations
+# × 3 kinds), so 8 a day re-prices every fare every 3 days and stays inside 250 a month.
+searches_per_day = 8
+
 [budget]
 # Hard cap on SerpApi searches. The tracker never spends more than this ÷ 31 in one day
 # (8 for 250), so no month can go over, whenever SerpApi's month starts and even with
-# manual re-runs. Today's calendar checks come first; flight lookups use what's left.
+# manual re-runs. Price checks come first; airline lookups only use what's left.
 searches_per_month = 250
 
 [[origins]]
@@ -51,15 +58,15 @@ code = "BNE"
 name = "Brisbane"
 country = "au"        # fares as an Australian buyer sees them, still shown in USD
 
-# Each destination is one search per origin per trip length. The calendar search takes a
-# single destination: one airport code, or a Google location ID that covers a whole city
-# or country. A list of airports returns nothing.
+# Cities to fly into and home from. Each destination needs one airport code or one Google
+# location ID; the calendar search takes a single destination, so lists of airports don't work.
 [[destinations]]
-name = "Japan"
-id = "/m/03_3d"       # all of Japan: Tokyo (NRT, HND), Osaka (KIX), Nagoya, Fukuoka, Sapporo, Okinawa...
-# To compare cities instead (multiplies the searches), use e.g.
-#   name = "Tokyo"  id = "/m/07dfk"   (Narita + Haneda)
-#   name = "Osaka"  id = "KIX"
+name = "Tokyo"
+id = "/m/07dfk"       # Google's ID for Tokyo: covers both Narita (NRT) and Haneda (HND)
+
+[[destinations]]
+name = "Osaka/Kyoto"
+id = "KIX"            # Kansai International, the airport for both Osaka and Kyoto (Kyoto has none)
 
 [alerts]
 # "daily": a summary posts to Discord every morning (silently, so it doesn't buzz phones)
@@ -70,8 +77,8 @@ min_history_days = 3        # days of history before anything counts as a "lowes
 new_low_margin_percent = 2  # a "lowest yet" has to beat the old low by at least this much
 
 [details]
-lookup_on_alert = true      # look up airline/stops for alerted fares (1 search each)
-max_lookups_per_run = 4
+lookup_on_alert = true      # look up airline/stops for alerted fares (1 search per ticket)
+max_lookups_per_run = 4     # only spends searches left over from the day's price checks
 
 [schedule]
 timezone = "America/Los_Angeles"

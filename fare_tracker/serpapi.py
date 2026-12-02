@@ -92,30 +92,31 @@ class SerpApiClient:
         arrival_id: str,
         date_from: date,
         date_to: date,
-        trip_days: int,
+        trip_days: int | None,
         currency: str,
         country: str,
         adults: int,
         travel_class: int,
         stops: int,
     ) -> CalendarResult:
-        data = self._search(
-            {
-                "engine": "google_flights_calendar",
-                "departure_id": departure_id,
-                "arrival_id": arrival_id,
-                "type": 1,
-                "date_range_start": date_from.isoformat(),
-                "date_range_end": date_to.isoformat(),
-                "round_trip_days": trip_days,
-                "currency": currency,
-                "gl": country,
-                "hl": "en",
-                "adults": adults,
-                "travel_class": travel_class,
-                "stops": stops,
-            }
-        )
+        """Price per date: round trips of ``trip_days`` days, or one-way flights when it's None."""
+        params: dict[str, Any] = {
+            "engine": "google_flights_calendar",
+            "departure_id": departure_id,
+            "arrival_id": arrival_id,
+            "type": 1 if trip_days else 2,
+            "date_range_start": date_from.isoformat(),
+            "date_range_end": date_to.isoformat(),
+            "currency": currency,
+            "gl": country,
+            "hl": "en",
+            "adults": adults,
+            "travel_class": travel_class,
+            "stops": stops,
+        }
+        if trip_days:
+            params["round_trip_days"] = trip_days
+        data = self._search(params)
         prices = parse_calendar(data)
         note = None
         if not prices:
@@ -129,30 +130,30 @@ class SerpApiClient:
         departure_id: str,
         arrival_id: str,
         outbound_date: date,
-        return_date: date,
+        return_date: date | None,
         currency: str,
         country: str,
         adults: int,
         travel_class: int,
         stops: int,
     ) -> FlightDetails | None:
-        data = self._search(
-            {
-                "engine": "google_flights",
-                "departure_id": departure_id,
-                "arrival_id": arrival_id,
-                "type": 1,
-                "outbound_date": outbound_date.isoformat(),
-                "return_date": return_date.isoformat(),
-                "currency": currency,
-                "gl": country,
-                "hl": "en",
-                "adults": adults,
-                "travel_class": travel_class,
-                "stops": stops,
-            }
-        )
-        return parse_flights(data)
+        """Cheapest itinerary for a round trip, or for a one-way flight when ``return_date`` is None."""
+        params: dict[str, Any] = {
+            "engine": "google_flights",
+            "departure_id": departure_id,
+            "arrival_id": arrival_id,
+            "type": 1 if return_date else 2,
+            "outbound_date": outbound_date.isoformat(),
+            "currency": currency,
+            "gl": country,
+            "hl": "en",
+            "adults": adults,
+            "travel_class": travel_class,
+            "stops": stops,
+        }
+        if return_date:
+            params["return_date"] = return_date.isoformat()
+        return parse_flights(self._search(params))
 
     def searches_left(self) -> int | None:
         """Searches left this month, or None if the account API can't be reached."""
