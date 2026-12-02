@@ -168,6 +168,11 @@ class DiscordChannel:
     name: str = "discord"
 
     def send(self, message: Message) -> None:
+        if not self.webhook_url.startswith("https://") or "/api/webhooks/" not in self.webhook_url:
+            raise ValueError(
+                "DISCORD_WEBHOOK_URL isn't a Discord webhook URL; it should start with "
+                "https://discord.com/api/webhooks/"
+            )
         # No link previews; the everyday summary posts silently so it doesn't buzz everyone's
         # phone, while alerts notify as usual.
         flags = DISCORD_SUPPRESS_EMBEDS | (0 if message.urgent else DISCORD_SUPPRESS_NOTIFICATIONS)

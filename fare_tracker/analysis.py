@@ -29,10 +29,15 @@ class SeriesView:
     key: SeriesKey
     daily: tuple[Observation, ...]  # cheapest departure date on each check day, oldest first
     snapshot: tuple[Observation, ...]  # every departure date from the latest check
+    prior_dates: frozenset[date] | None = None  # departure dates priced in the check before that
 
     @property
     def trip_days(self) -> int:
         return self.key[2]
+
+    def is_newly_released(self, obs: Observation) -> bool:
+        """True if ``obs`` is from the latest check but its date wasn't on sale in the one before."""
+        return self.prior_dates is not None and obs.outbound_date not in self.prior_dates
 
     @property
     def latest(self) -> Observation | None:
@@ -190,7 +195,8 @@ def _series_view(key: SeriesKey, by_day: dict[date, list[Observation]]) -> Serie
     days = sorted(by_day)
     daily = tuple(_cheapest(by_day[day]) for day in days)
     snapshot = tuple(sorted(by_day[days[-1]], key=lambda o: o.outbound_date))
-    return SeriesView(key, daily, snapshot)  # type: ignore[arg-type]
+    prior = frozenset(o.outbound_date for o in by_day[days[-2]]) if len(days) > 1 else None
+    return SeriesView(key, daily, snapshot, prior)  # type: ignore[arg-type]
 
 
 def _by_departure(series: Sequence[SeriesView], today: date, freshness_days: int) -> tuple[Observation, ...]:
@@ -207,18 +213,30 @@ def _by_departure(series: Sequence[SeriesView], today: date, freshness_days: int
 
 
 def _alert(config: Config, view: OriginView, today: date, *, history_days: int) -> Alert | None:
-    """Alert on a fare seen today that is a new low, a big drop, or under the origin's target."""
+    """Alert on a fare seen today that is a new low, a big drop, or under the origin's target.
+
+    While the window is still coming into Google's range, a cheaper best fare is often just a
+    date that went on sale since the last check. That is reported as such, not as a price drop.
+    """
     best, previous = view.best, view.previous_best
     if best is None or best.checked_on != today:
         return None
+    series = next((s for route in view.routes for s in route.series if s.key == best.series), None)
+    newly_released = series is not None and series.is_newly_released(best)
     reasons = []
+    margin = config.alerts.new_low_margin_percent / 100
     if (
         history_days >= config.alerts.min_history_days
         and view.lowest_before is not None
         and best.price < view.lowest_before
+        and best.price <= view.lowest_before * (1 - margin)
     ):
-        reasons.append("lowest fare seen yet")
-    if previous is not None:
+        reasons.append(
+            "lowest fare seen yet, on a date that just went on sale"
+            if newly_released
+            else "lowest fare seen yet"
+        )
+    if previous is not None and not newly_released:
         drop = -percent_change(previous.price, best.price)
         if drop > 0 and drop >= config.alerts.drop_percent:
             reasons.append(f"down {drop:.0f}% since the last check")

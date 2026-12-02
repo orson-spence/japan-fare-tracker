@@ -103,7 +103,9 @@ def test_new_low_alert_needs_history(raw_config):
     history = [obs(day(i), OCT, 900 - i) for i in range(3)]
     assert build_report(config, history, day(2)).alerts == ()  # only 2 earlier days
 
-    report = build_report(config, [*history, obs(day(3), OCT, 890)], day(3))
+    # $8 under the old low (under 1%) isn't worth a ping; 3% under is.
+    assert build_report(config, [*history, obs(day(3), OCT, 890)], day(3)).alerts == ()
+    report = build_report(config, [*history, obs(day(3), OCT, 870)], day(3))
     (alert,) = report.alerts
     assert alert.reasons == ("lowest fare seen yet",)
 
@@ -142,3 +144,22 @@ def test_by_departure_takes_the_cheapest_length_per_date(raw_config):
         (1, 880, 15),
         (2, 850, 14),
     ]
+
+
+def test_a_cheaper_date_that_just_went_on_sale_is_not_called_a_price_drop(raw_config):
+    config = small_config(raw_config, trip_lengths=[14])
+    second = OCT + timedelta(days=1)
+    history = [o for i in range(3) for o in (obs(day(i), OCT, 900 + i), obs(day(i), second, 910 + i))]
+
+    new_date = [
+        *history,
+        obs(day(3), OCT, 904),
+        obs(day(3), second, 914),
+        obs(day(3), OCT + timedelta(days=2), 800),
+    ]
+    (alert,) = build_report(config, new_date, day(3)).alerts
+    assert alert.reasons == ("lowest fare seen yet, on a date that just went on sale",)
+
+    real_drop = [*history, obs(day(3), OCT, 800), obs(day(3), second, 914)]
+    (alert,) = build_report(config, real_drop, day(3)).alerts
+    assert alert.reasons == ("lowest fare seen yet", "down 11% since the last check")

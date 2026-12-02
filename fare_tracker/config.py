@@ -19,6 +19,7 @@ STOPS: dict[str | int, int] = {"any": 0, 0: 1, 1: 2, 2: 3}
 NOTIFY_MODES: dict[str | int, None] = {"daily": None, "alerts": None}
 
 _IATA = re.compile(r"^[A-Z]{3}$")
+_LOCATION_ID = re.compile(r"^/[mg]/[0-9a-z_]+$")
 _CURRENCY = re.compile(r"^[A-Z]{3}$")
 _COUNTRY = re.compile(r"^[a-z]{2}$")
 
@@ -43,13 +44,18 @@ class Origin:
 
 @dataclass(frozen=True)
 class Destination:
+    """Where to search: one airport code (``NRT``) or one Google location ID (``/m/03_3d`` = Japan).
+
+    The calendar search takes a single destination; a comma-separated list of airports
+    returns nothing. A country or city ID covers every airport in it.
+    """
+
     name: str
-    airports: tuple[str, ...]
+    search_id: str
 
     @property
     def arrival_id(self) -> str:
-        """SerpApi takes several airports as one comma-separated value."""
-        return ",".join(self.airports)
+        return self.search_id
 
 
 @dataclass(frozen=True)
@@ -64,6 +70,7 @@ class Trip:
     max_stops: str | int
     currency: str = "USD"
     country: str = "us"
+    horizon_days: int = 330
 
 
 @dataclass(frozen=True)
@@ -71,6 +78,7 @@ class Alerts:
     notify: str
     drop_percent: float
     min_history_days: int
+    new_low_margin_percent: float = 2.0
 
 
 @dataclass(frozen=True)
@@ -105,10 +113,6 @@ class Config:
     @property
     def stops(self) -> int:
         return STOPS[self.trip.max_stops]
-
-    @property
-    def airports(self) -> tuple[str, ...]:
-        return tuple(dict.fromkeys(code for d in self.destinations for code in d.airports))
 
     @property
     def refresh_days(self) -> int:
@@ -152,6 +156,9 @@ def parse_config(raw: Mapping[str, Any]) -> Config:
         notify=str(_choice(alerts_raw.get("notify", "daily"), NOTIFY_MODES, "alerts.notify")),
         drop_percent=_non_negative_number(alerts_raw.get("drop_percent", 8), "alerts.drop_percent"),
         min_history_days=_non_negative_int(alerts_raw.get("min_history_days", 3), "alerts.min_history_days"),
+        new_low_margin_percent=_non_negative_number(
+            alerts_raw.get("new_low_margin_percent", 2), "alerts.new_low_margin_percent"
+        ),
     )
 
     details_raw = _table(raw, "details", required=False)
@@ -196,6 +203,7 @@ def _trip(raw: Mapping[str, Any]) -> Trip:
         max_stops=_choice(raw.get("max_stops", "any"), STOPS, "trip.max_stops"),
         currency=_currency(raw.get("currency", "USD"), "trip.currency"),
         country=_country(raw.get("country", "us"), "trip.country"),
+        horizon_days=_positive_int(raw.get("horizon_days", 330), "trip.horizon_days"),
     )
     if trip.depart_from > trip.depart_to:
         raise ConfigError("trip.depart_from must be on or before trip.depart_to")
@@ -219,15 +227,21 @@ def _origin(item: Any, index: int, trip: Trip) -> Origin:
 def _destination(item: Any, index: int) -> Destination:
     where = f"destinations #{index}"
     if not isinstance(item, Mapping):
-        raise ConfigError(f"{where} must be a table with a name and airports")
+        raise ConfigError(f"{where} must be a table with a name and an id")
     name = str(item.get("name") or "").strip()
     if not name:
         raise ConfigError(f"{where} needs a name")
-    airports = tuple(_iata(code, f"{where}.airports") for code in _list(item, "airports", where))
-    if not airports:
-        raise ConfigError(f"{where}.airports needs at least one airport code")
-    _unique(airports, f"airport in {where}")
-    return Destination(name, airports)
+    value = str(item.get("id") or "").strip()
+    if not value:
+        raise ConfigError(f"{where} needs an id: one airport code (NRT) or a Google location ID (/m/03_3d)")
+    if "," in value:
+        raise ConfigError(
+            f"{where}.id has several airports; the calendar search takes one destination. "
+            'Use a city or country ID instead (Japan is "/m/03_3d") or add one destination per airport.'
+        )
+    if _LOCATION_ID.match(value):
+        return Destination(name, value)
+    return Destination(name, _iata(value, f"{where}.id"))
 
 
 # --- small validators -------------------------------------------------------

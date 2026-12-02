@@ -15,6 +15,11 @@ trip_lengths = [14, 15, 16, 17, 18]
 # inside 250 searches a month; each length is then re-priced every 5 days.
 lengths_per_day = 1
 
+# Google only prices trips that return within about 331 days, and a search that reaches
+# past that returns nothing. Each search is trimmed to end inside this many days, so later
+# dates in the window are picked up on their own as they come into range.
+horizon_days = 330
+
 currency = "USD"      # every fare is shown in this currency
 country = "us"        # which country's Google Flights to price from (overridable per origin)
 adults = 1            # fares are per person at 1; Google shows the total for more
@@ -46,14 +51,15 @@ code = "BNE"
 name = "Brisbane"
 country = "au"        # fares as an Australian buyer sees them, still shown in USD
 
-# One destination group = one search per origin per trip length.
-# Splitting into cities (Tokyo = NRT + HND, Osaka = KIX, ...) shows each city
-# separately but multiplies the searches by the number of groups.
+# Each destination is one search per origin per trip length. The calendar search takes a
+# single destination: one airport code, or a Google location ID that covers a whole city
+# or country. A list of airports returns nothing.
 [[destinations]]
 name = "Japan"
-# Tokyo Narita & Haneda, Osaka Kansai, Nagoya, Fukuoka, Sapporo, Okinawa.
-# (Osaka Itami is domestic-only, so it's not listed.)
-airports = ["NRT", "HND", "KIX", "NGO", "FUK", "CTS", "OKA"]
+id = "/m/03_3d"       # all of Japan: Tokyo (NRT, HND), Osaka (KIX), Nagoya, Fukuoka, Sapporo, Okinawa...
+# To compare cities instead (multiplies the searches), use e.g.
+#   name = "Tokyo"  id = "/m/07dfk"   (Narita + Haneda)
+#   name = "Osaka"  id = "KIX"
 
 [alerts]
 # "daily": a summary posts to Discord every morning (silently, so it doesn't buzz phones)
@@ -61,6 +67,7 @@ airports = ["NRT", "HND", "KIX", "NGO", "FUK", "CTS", "OKA"]
 notify = "daily"
 drop_percent = 8            # alert when the best fare drops at least this much since the last check
 min_history_days = 3        # days of history before anything counts as a "lowest yet"
+new_low_margin_percent = 2  # a "lowest yet" has to beat the old low by at least this much
 
 [details]
 lookup_on_alert = true      # look up airline/stops for alerted fares (1 search each)

@@ -39,6 +39,12 @@ class CalendarPrice:
 
 
 @dataclass(frozen=True)
+class CalendarResult:
+    prices: list[CalendarPrice]
+    note: str | None = None  # why there are no prices, when known
+
+
+@dataclass(frozen=True)
 class FlightDetails:
     price: int
     airlines: tuple[str, ...]
@@ -92,7 +98,7 @@ class SerpApiClient:
         adults: int,
         travel_class: int,
         stops: int,
-    ) -> list[CalendarPrice]:
+    ) -> CalendarResult:
         data = self._search(
             {
                 "engine": "google_flights_calendar",
@@ -110,7 +116,12 @@ class SerpApiClient:
                 "stops": stops,
             }
         )
-        return parse_calendar(data)
+        prices = parse_calendar(data)
+        note = None
+        if not prices:
+            note = data.get("_no_results") or ("no prices in the response" if "prices" in data else None)
+            note = note or f"response had no prices field (got: {', '.join(sorted(data)) or 'nothing'})"
+        return CalendarResult(prices, note)
 
     def flights(
         self,
@@ -160,7 +171,7 @@ class SerpApiClient:
         error = data.get("error")
         if error:
             if _NO_RESULTS in str(error).lower():
-                return {}
+                return {"_no_results": self._redact(str(error))}
             raise SerpApiError(f"{engine}: {self._redact(str(error))}")
         return data
 

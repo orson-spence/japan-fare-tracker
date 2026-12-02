@@ -38,9 +38,9 @@ def client(http, sleeps=None):
 
 CALENDAR_ARGS = dict(
     departure_id="LAX",
-    arrival_id="NRT,HND,KIX",
+    arrival_id="/m/03_3d",
     date_from=date(2027, 10, 1),
-    date_to=date(2027, 11, 15),
+    date_to=date(2027, 10, 12),
     trip_days=15,
     currency="USD",
     country="us",
@@ -68,19 +68,27 @@ def test_calendar_request_and_parse():
             },
         )
     )
-    prices = client(http).calendar(**CALENDAR_ARGS)
-    assert [(p.outbound_date.day, p.price, p.low_price) for p in prices] == [(1, 790, True), (2, 812, False)]
+    result = client(http).calendar(**CALENDAR_ARGS)
+    assert [(p.outbound_date.day, p.price, p.low_price) for p in result.prices] == [
+        (1, 790, True),
+        (2, 812, False),
+    ]
+    assert result.note is None
     params = http.params()
     assert params["engine"] == "google_flights_calendar"
-    assert params["arrival_id"] == "NRT,HND,KIX"
+    assert params["arrival_id"] == "/m/03_3d"
     assert params["round_trip_days"] == "15" and params["type"] == "1"
-    assert (params["date_range_start"], params["date_range_end"]) == ("2027-10-01", "2027-11-15")
+    assert (params["date_range_start"], params["date_range_end"]) == ("2027-10-01", "2027-10-12")
     assert params["api_key"] == KEY
 
 
-def test_no_results_is_an_empty_list_not_an_error():
-    http = FakeHttp((200, {"error": "Google Flights Calendar hasn't returned any results for this query."}))
-    assert client(http).calendar(**CALENDAR_ARGS) == []
+def test_no_results_is_empty_with_the_reason_not_an_error():
+    message = "Google Flights Calendar hasn't returned any results for this query."
+    result = client(FakeHttp((200, {"error": message}))).calendar(**CALENDAR_ARGS)
+    assert result.prices == [] and result.note == message
+
+    result = client(FakeHttp((200, {"search_metadata": {}}))).calendar(**CALENDAR_ARGS)
+    assert result.prices == [] and "no prices field" in result.note
 
 
 def test_api_errors_raise_without_leaking_the_key():
@@ -101,7 +109,8 @@ def test_out_of_searches_is_not_retried():
 def test_server_errors_and_network_errors_are_retried():
     sleeps: list[float] = []
     http = FakeHttp((502, b"<html>bad gateway</html>"), urllib.error.URLError("reset"), (200, {"prices": []}))
-    assert client(http, sleeps).calendar(**CALENDAR_ARGS) == []
+    result = client(http, sleeps).calendar(**CALENDAR_ARGS)
+    assert result.prices == [] and result.note == "no prices in the response"
     assert sleeps == [2, 6]
 
     http = FakeHttp(*(TimeoutError() for _ in range(3)))

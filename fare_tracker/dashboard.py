@@ -188,6 +188,18 @@ def lengths_text(config: Config) -> str:
     return f"{', '.join(map(str, lengths[:-1]))} and {lengths[-1]}-day trips"
 
 
+def _destinations_text(config: Config) -> str:
+    parts = []
+    for destination in config.destinations:
+        if destination.search_id.startswith("/"):
+            parts.append(f"{destination.name} (any airport)")
+        elif destination.name == destination.search_id:
+            parts.append(destination.name)
+        else:
+            parts.append(f"{destination.name} ({destination.search_id})")
+    return ", ".join(parts)
+
+
 def _travelers_text(config: Config) -> str:
     base = config.trip.adults
     text = f"{base} adult{'s' if base != 1 else ''}"
@@ -225,7 +237,7 @@ def render_markdown(
         lines += [f"> {banner}", ""]
     lines += [
         f"Round-trip {cabin} fares for {_travelers_text(config)}: {lengths_text(config)} leaving "
-        f"**{window_text(trip.depart_from, trip.depart_to)}**, into {', '.join(config.airports)}. "
+        f"**{window_text(trip.depart_from, trip.depart_to)}**, to {_destinations_text(config)}. "
         f"Prices are Google Flights calendar fares (via SerpApi), checked every morning. "
         f"{_refresh_text(config)} Updated {long_date(report.today)}.",
         "",

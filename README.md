@@ -1,6 +1,6 @@
 # Japan fare tracker
 
-Every morning this checks Google Flights for the cheapest round trips to Japan from **Los Angeles, New York JFK, Jacksonville and Brisbane**. It looks at **14–18-day trips leaving Oct 1 – Nov 15, 2027**, into Tokyo (NRT, HND), Osaka (KIX), Nagoya (NGO), Fukuoka (FUK), Sapporo (CTS) and Okinawa (OKA). All prices are in USD.
+Every morning this checks Google Flights for the cheapest round trips to Japan from **Los Angeles, New York JFK, Jacksonville and Brisbane**. It looks at **14–18-day trips leaving Oct 1 – Nov 15, 2027**, to any airport in Japan: Tokyo (Narita, Haneda), Osaka, Nagoya, Fukuoka, Sapporo, Okinawa and the rest. All prices are in USD.
 
 - Posts a summary to your **Discord** server every morning, plus an alert when a fare hits a new low or drops sharply.
 - Saves every day's prices in this repo and updates [DASHBOARD.md](DASHBOARD.md) with trend charts and full price tables.
@@ -10,9 +10,11 @@ It runs on GitHub Actions, so your computer doesn't need to be on. It needs Pyth
 
 ## How it works
 
-For each city, one [SerpApi Google Flights Calendar](https://serpapi.com/google-flights-calendar-api) search returns the round-trip price for **every departure date in the window**. Each search covers one trip length and all seven airports at once. The results go into `data/calendar/<date>.csv`. Then the dashboard and `charts/*.svg` are rebuilt, the workflow commits them, and the summary is posted to Discord.
+For each city, one [SerpApi Google Flights Calendar](https://serpapi.com/google-flights-calendar-api) search returns the round-trip price for **every departure date in the window**. Each search covers one trip length and all of Japan at once, using Google's location ID for the country (`/m/03_3d`). The calendar takes only one destination per search, so a list of airports doesn't work. The results go into `data/calendar/<date>.csv`. Then the dashboard and `charts/*.svg` are rebuilt, the workflow commits them, and the summary is posted to Discord.
 
 Each city gets one trip length a day, cycling 14 → 18. Every length is re-priced every 5 days. The best fare across all lengths is still updated daily.
+
+**Google only prices about 331 days ahead.** A search that reaches even one day past that returns nothing. So each search is trimmed to end inside the limit (`horizon_days = 330`), and the window fills in by itself: early-October departures are priced from day one, and every departure through Nov 15 is covered from early January 2027.
 
 ## Search budget: 250 a month
 
@@ -48,7 +50,8 @@ No CLI? Create a private repo on github.com and push this folder to it. Then add
 ## What lands in Discord
 
 - **Every morning:** one line per city with the best fare, the change since the last check, the dates and trip length, and a sparkline. It posts *silently*, so it doesn't buzz anyone's phone.
-- **Alerts 🔔:** posted with a normal notification when a city's best fare is the **lowest seen yet** (after 3 days of history), **drops 8% or more**, or goes **under your target**. Set a target with `target = 750` under that city in `config.toml`. Alerts include the airline, stops, arrival airport and Google's low/typical/high rating.
+- **Alerts 🔔:** posted with a normal notification when a city's best fare is the **lowest seen yet** (at least 2% under the old low, after 3 days of history), **drops 8% or more**, or goes **under your target**. Set a target with `target = 750` under that city in `config.toml`. Alerts include the airline, stops, arrival airport and Google's low/typical/high rating.
+- **New dates vs. price drops:** while the window is still filling in, a cheaper fare is often just a date that went on sale since the last check. Those alerts say "on a date that just went on sale" instead of reporting a price drop.
 - **Alerts only:** set `notify = "alerts"` if the group would rather see only the alerts.
 - **Dashboard link:** each message links to the dashboard. Friends need access to open it. Either add them as collaborators, or make the repo public; the key and webhook are GitHub secrets, so nothing secret is in the repo.
 
@@ -70,10 +73,11 @@ No CLI? Create a private repo on github.com and push this folder to it. Then add
 | `lengths_per_day` | Lengths priced per city per day (1 fits the budget) |
 | `currency` | Currency for every fare (USD) |
 | `country` | Which country's Google Flights to price from. Brisbane uses `au`, so its fares are what an Australian buyer pays, still shown in USD |
+| `horizon_days` | How far ahead searches reach (330, just inside Google's ~331-day limit) |
 | `searches_per_month` | The search budget the tracker enforces (250) |
 | `target` (per city) | Price that triggers an alert |
 | `adults` (per city) | Price several travelers flying together from one city |
-| `[[destinations]]` | Airports. Split into cities to compare Tokyo and Osaka (multiplies searches) |
+| `[[destinations]]` | One destination per search: Japan (`/m/03_3d`) by default. Add cities to compare them, e.g. Tokyo `/m/07dfk` or Osaka `KIX` (multiplies searches) |
 
 ## Run it locally
 
@@ -91,9 +95,9 @@ Running locally uses searches from the same budget. The daily cap only sees runs
 
 ## Good to know
 
-- **Late dates fill in over time.** Airlines open sales about 11 months out: Delta and United around 330 days, ANA about 355, Qantas about 354. November departures may be missing for the first few weeks. They show up on their own.
+- **Late dates fill in over time.** Google's calendar prices trips up to about 331 days ahead, so November departures appear over December and the whole window is covered by early January. The dashboard's departure-date chart shows the gaps until then.
+- **Empty searches explain themselves.** If SerpApi returns no prices, the run says why in the Discord summary and the dashboard footer.
 - **Fares are per person, for 1 adult.** Seats at the lowest fare can run out. If several people will book together from one city, set `adults` for that city.
 - **Check the itinerary before booking.** The calendar finds the cheapest dates. Open the dates in Google Flights to see the actual flights, then book with the airline or a seller it lists.
-- **If the first run errors about the arrival airports,** SerpApi's calendar didn't accept several airports in one search. Split `[[destinations]]` into one group per airport or city, and check `plan` because that multiplies searches.
 - **If GitHub pauses the schedule** (it can for inactive repos), re-enable it from the Actions tab.
 - **Other channels:** the code also supports ntfy phone push (`NTFY_TOPIC`) and email (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_TO`). To use them, add those secrets and pass them in the workflow's `env:` block.

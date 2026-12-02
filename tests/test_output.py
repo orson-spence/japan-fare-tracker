@@ -6,6 +6,8 @@ import json
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 
+import pytest
+
 from fare_tracker import __main__ as cli
 from fare_tracker.charts import Highlight, Point, Series, date_ticks, line_chart, nice_ticks
 from fare_tracker.demo import FakeClient, run_demo
@@ -107,7 +109,7 @@ def test_ntfy_and_discord_payloads():
     assert url == "https://ntfy.sh" and headers["Authorization"] == "Bearer tok"
     assert payload["topic"] == "topic-1" and payload["priority"] == 4 and payload["click"] == "https://x"
 
-    discord = DiscordChannel("https://discord.example/hook", post=lambda *a: sent.append(a))
+    discord = DiscordChannel("https://discord.com/api/webhooks/123/abc", post=lambda *a: sent.append(a))
     discord.send(message())
     payload = json.loads(sent[1][1])
     assert len(payload["content"]) <= 2000 and payload["allowed_mentions"] == {"parse": []}
@@ -243,3 +245,38 @@ def test_cli_plan_and_missing_key(capsys, monkeypatch):
     assert "= 8, within 8" in out
     monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
     assert cli.main(["--config", config_path, "run"]) == 2
+
+
+def test_discord_rejects_something_that_is_not_a_webhook_url():
+    with pytest.raises(ValueError, match="should start with https://discord.com/api/webhooks/"):
+        DiscordChannel("MTIzNDU2.not-a-url", post=lambda *a: None).send(message())
+    failures = send_all([DiscordChannel("oops", post=lambda *a: None)], message())
+    assert failures and "isn't a Discord webhook URL" in failures[0]
+
+
+def test_searches_reaching_past_googles_horizon_are_trimmed(raw_config, tmp_path):
+    from fare_tracker.config import parse_config
+
+    # The first real run asked for departures through Nov 15 and Google returned nothing.
+    # With the horizon setting, every search ends inside Google's range and gets prices.
+    result = run_daily(
+        parse_config(raw_config), FakeClient(START), root=tmp_path, today=START, log=lambda _: None
+    )
+    assert result.prices_saved > 0 and result.notes == []
+
+    # Too generous a horizon reproduces the original failure, and the run now says why.
+    raw = {**raw_config, "trip": {**raw_config["trip"], "horizon_days": 400}}
+    result = run_daily(
+        parse_config(raw), FakeClient(START), root=tmp_path / "x", today=START, log=lambda _: None
+    )
+    assert result.prices_saved == 0 and len(result.notes) == 4
+    assert "no prices returned (Google Flights Calendar hasn't returned any results" in result.notes[0]
+    assert "hasn't returned any results" in result.message.body
+
+
+def test_before_the_window_is_in_range_no_searches_are_spent(config, tmp_path):
+    early = date(2026, 10, 1)
+    client = FakeClient(early)
+    result = run_daily(config, client, root=tmp_path, today=early, log=lambda _: None)
+    assert result.searches_used == 0 and client.calls == []
+    assert "come into range on Thu, Nov 19, 2026" in result.notes[0]

@@ -91,9 +91,13 @@ def _plan(config: Config, today: date) -> int:
     queries = plan_queries(config, today)
     print(f"Today ({long_date(today)}): {len(queries)} calendar search{'es' if len(queries) != 1 else ''}")
     for query in queries:
+        print(f"  {query.describe()} · departures {window_text(query.date_from, query.date_to)}")
+    trip = config.trip
+    whole_window = trip.depart_to + timedelta(days=max(trip.lengths)) - timedelta(days=trip.horizon_days)
+    if whole_window > today:
         print(
-            f"  {query.describe()} · departures {window_text(query.date_from, query.date_to)}"
-            f" · {query.destination.arrival_id}"
+            f"Google prices trips up to {trip.horizon_days} days ahead, so later dates are added as they "
+            f"come into range; the whole window is covered from {long_date(whole_window)}."
         )
     if config.refresh_days > 1:
         tomorrow = ", ".join(f"{n}-day" for n in lengths_for(config, today + timedelta(days=1)))

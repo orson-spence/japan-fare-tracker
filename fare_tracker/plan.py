@@ -39,12 +39,27 @@ def lengths_for(config: Config, today: date) -> tuple[int, ...]:
 
 
 def departure_range(config: Config, trip_days: int, today: date) -> tuple[date, date] | None:
-    """Departure dates worth pricing for one trip length, or None if none are left."""
-    start = max(config.trip.depart_from, today + timedelta(days=1))
-    end = config.trip.depart_to
-    if config.trip.return_by is not None:
-        end = min(end, config.trip.return_by - timedelta(days=trip_days))
+    """Departure dates worth pricing for one trip length, or None if there are none today.
+
+    Google only prices trips whose return is within ``horizon_days`` of today, and a calendar
+    search that reaches past that returns nothing at all. So the range is trimmed to end
+    inside the horizon; later dates are picked up as they come into range.
+    """
+    trip = config.trip
+    start = max(trip.depart_from, today + timedelta(days=1))
+    end = min(trip.depart_to, today + timedelta(days=trip.horizon_days - trip_days))
+    if trip.return_by is not None:
+        end = min(end, trip.return_by - timedelta(days=trip_days))
     return (start, end) if start <= end else None
+
+
+def first_searchable_day(config: Config, today: date) -> date | None:
+    """When nothing in the window is in Google's range yet: the day the first trips come into range."""
+    if any(departure_range(config, days, today) for days in config.trip.lengths):
+        return None
+    earliest_return = config.trip.depart_from + timedelta(days=min(config.trip.lengths))
+    day = earliest_return - timedelta(days=config.trip.horizon_days)
+    return day if day > today else None
 
 
 def chunks(start: date, end: date, max_days: int = MAX_RANGE_DAYS) -> Iterator[tuple[date, date]]:

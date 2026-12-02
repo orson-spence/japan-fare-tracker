@@ -11,9 +11,10 @@ from typing import Protocol
 from .analysis import Report, build_report
 from .config import Config
 from .dashboard import write_dashboard
+from .fmt import long_date
 from .notify import Channel, Message, build_message, send_all
-from .plan import plan_queries
-from .serpapi import CalendarPrice, FlightDetails, SerpApiError
+from .plan import first_searchable_day, plan_queries
+from .serpapi import CalendarResult, FlightDetails, SerpApiError
 from .store import (
     DetailRecord,
     FareKey,
@@ -32,7 +33,7 @@ DETAIL_RESERVE_DAYS = 7
 
 
 class FlightsClient(Protocol):
-    def calendar(self, **kwargs) -> list[CalendarPrice]: ...
+    def calendar(self, **kwargs) -> CalendarResult: ...
     def flights(self, **kwargs) -> FlightDetails | None: ...
     def searches_left(self) -> int | None: ...
 
@@ -89,7 +90,14 @@ def run_daily(
     fresh: list[Observation] = []
 
     if not queries:
-        notes.append("Nothing to check: the departure window has passed. You can disable the workflow.")
+        opens = first_searchable_day(config, today)
+        if opens is not None:
+            notes.append(
+                f"Nothing to check yet: Google prices trips up to {config.trip.horizon_days} days ahead, "
+                f"and the first trips in your window come into range on {long_date(opens)}."
+            )
+        else:
+            notes.append("Nothing to check: the departure window has passed. You can disable the workflow.")
     for index, query in enumerate(queries):
         if used >= budget.allowance:
             skipped = len(queries) - index
@@ -103,7 +111,7 @@ def run_daily(
             break
         used += 1
         try:
-            prices = client.calendar(
+            result = client.calendar(
                 departure_id=query.origin.code,
                 arrival_id=query.destination.arrival_id,
                 date_from=query.date_from,
@@ -118,7 +126,10 @@ def run_daily(
         except SerpApiError as exc:
             errors.append(f"{query.describe()}: {exc}")
             continue
+        prices = result.prices
         log(f"{query.describe()}: {len(prices)} departure dates priced")
+        if not prices:
+            notes.append(f"{query.describe()}: no prices returned ({result.note}).")
         fresh.extend(
             Observation(
                 checked_on=today,

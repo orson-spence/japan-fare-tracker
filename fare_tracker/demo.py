@@ -13,11 +13,12 @@ from pathlib import Path
 
 from .config import Config
 from .run import RunResult, run_daily
-from .serpapi import CalendarPrice, FlightDetails
+from .serpapi import CalendarPrice, CalendarResult, FlightDetails
 
 _BASE = {"LAX": 880, "JFK": 1090, "JAX": 1220, "BNE": 1480}
-#: Roughly how far ahead each origin's main carriers sell (US airlines ~331 days, Qantas ~353).
-_HORIZON = {"BNE": 353}
+#: Google prices trips up to ~331 days out; a calendar search reaching past that returns nothing.
+HORIZON_DAYS = 331
+NO_RESULTS = "Google Flights Calendar hasn't returned any results for this query."
 _AIRLINES = {
     "LAX": (("ZIPAIR",), 0, "NRT", 700),
     "JFK": (("Japan Airlines",), 0, "HND", 840),
@@ -52,22 +53,33 @@ class FakeClient:
         return round(_BASE.get(origin, 1000) * weekday * season * length * drift * sale * (1 + noise))
 
     def calendar(
-        self, *, departure_id: str, date_from: date, date_to: date, trip_days: int, **_: object
-    ) -> list[CalendarPrice]:
+        self,
+        *,
+        departure_id: str,
+        arrival_id: str,
+        date_from: date,
+        date_to: date,
+        trip_days: int,
+        **_: object,
+    ) -> CalendarResult:
+        """Behaves like the real calendar: one destination only, nothing past the horizon."""
         self.left -= 1
         self.calls.append(f"calendar {departure_id} {trip_days}d")
-        horizon = self.today + timedelta(days=_HORIZON.get(departure_id, 331))
+        horizon = self.today + timedelta(days=HORIZON_DAYS)
+        if "," in arrival_id or date_to + timedelta(days=trip_days) > horizon:
+            return CalendarResult([], NO_RESULTS)
         prices = []
         day = date_from
         while day <= date_to:
-            back = day + timedelta(days=trip_days)
-            if back <= horizon:
-                prices.append(CalendarPrice(day, back, self.price(departure_id, day, trip_days)))
+            prices.append(
+                CalendarPrice(day, day + timedelta(days=trip_days), self.price(departure_id, day, trip_days))
+            )
             day += timedelta(days=1)
         lowest = min((p.price for p in prices), default=0)
-        return [
+        priced = [
             CalendarPrice(p.outbound_date, p.return_date, p.price, p.price <= lowest * 1.05) for p in prices
         ]
+        return CalendarResult(priced)
 
     def flights(
         self, *, departure_id: str, outbound_date: date, return_date: date, **_: object
