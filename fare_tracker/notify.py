@@ -64,16 +64,21 @@ def build_message(
             title += f" (+{len(report.alerts) - 1} more)"
     elif errors and not report.has_data:
         title = "Japan fares: today's check failed"
-    elif summary and weekly:
-        title = f"Japan fares, weekly summary {short_date(report.today)}"
     elif summary:
-        title = f"Japan fares, {report.today:%a} {short_date(report.today)}"
+        title = _summary_title(report, weekly)
     else:
         title = "Japan fares: problems with today's check"
 
     body = list(origin_lines)
-    heading = f"🔔 **{title}**" if report.alerts else f"**{title}**"
-    md = [heading, *(f"- {line}" for line in _md_origin_lines(origin_lines, report))]
+    # Discord: an alert post starts straight with its 🔔 lines (the title is only for push and
+    # email); on summary day the summary keeps its own heading above them.
+    if not report.alerts:
+        md = [f"**{title}**"]
+    elif summary:
+        md = [f"**{_summary_title(report, weekly)}**"]
+    else:
+        md = []
+    md += [f"- {line}" for line in _md_origin_lines(origin_lines, report)]
     if plain_alerts:
         body += ["", *(f"🔔 {line}" for line in plain_alerts)]
         md += ["", *(f"🔔 {line}" for line in md_alerts)]
@@ -86,9 +91,16 @@ def build_message(
     if url:
         body += ["", f"Dashboard: {url}"]
         md += ["", f"[Open the dashboard]({url})"]
-    while body and body[0] == "":
-        body.pop(0)
+    for lines in (body, md):
+        while lines and lines[0] == "":
+            lines.pop(0)
     return Message(title, "\n".join(body), "\n".join(md), urgent=bool(report.alerts), url=url)
+
+
+def _summary_title(report: Report, weekly: bool) -> str:
+    if weekly:
+        return f"Japan fares, weekly summary {short_date(report.today)}"
+    return f"Japan fares, {report.today:%a} {short_date(report.today)}"
 
 
 def _origin_line(view: OriginView, report: Report, *, weekly: bool = False) -> str:

@@ -208,6 +208,30 @@ def test_other_days_stay_quiet_without_alerts(raw_config, tmp_path):
     assert "LAX:" in result.message.body  # the job log still gets the summary
 
 
+def test_alert_posts_start_with_the_alert_lines():
+    from fare_tracker.analysis import Alert, Itinerary, Report
+    from fare_tracker.config import Origin
+    from fare_tracker.notify import build_message
+
+    from .conftest import obs
+
+    fares = [(Origin("LAX", "Los Angeles"), 729), (Origin("BNE", "Brisbane"), 812)]
+    alerts = tuple(
+        Alert(o, Itinerary(
+            o.code, "USD", date(2027, 10, 19), date(2027, 11, 6), p, "Tokyo", "Tokyo",
+            (obs(START, date(2027, 10, 19), p, days=18, origin=o.code),),
+        ), ("lowest fare seen yet",))
+        for o, p in fares
+    )
+    report = Report(START, (), alerts, 0)
+    alone = build_message(report, {}, [], None, summary=False)
+    assert alone.urgent and alone.title == "Japan fares: LAX $729, lowest fare seen yet (+1 more)"
+    assert alone.markdown.startswith("🔔 **Los Angeles (LAX):** $729")
+    assert alone.markdown.count("🔔") == 2
+    monday = build_message(report, {}, [], None, summary=True, weekly=True)
+    assert monday.markdown.startswith("**Japan fares, weekly summary Dec 1**")
+
+
 def test_daily_summary_setting(raw_config, tmp_path):
     from fare_tracker.config import parse_config
 
