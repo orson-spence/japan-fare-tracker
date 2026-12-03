@@ -16,7 +16,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 CABINS: dict[str | int, int] = {"economy": 1, "premium_economy": 2, "business": 3, "first": 4}
 #: Config ``max_stops`` -> SerpApi ``stops`` code (0 any, 1 nonstop, 2 one stop or fewer, 3 two or fewer).
 STOPS: dict[str | int, int] = {"any": 0, 0: 1, 1: 2, 2: 3}
-NOTIFY_MODES: dict[str | int, None] = {"daily": None, "alerts": None}
+#: Config ``summary_day`` -> weekday number (Monday 0), or None for "daily" / "never".
+SUMMARY_DAYS: dict[str | int, int | None] = {
+    **{name: i for i, name in enumerate(
+        ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    )},
+    "daily": None,
+    "never": None,
+}
 
 _IATA = re.compile(r"^[A-Z]{3}$")
 _LOCATION_ID = re.compile(r"^/[mg]/[0-9a-z_]+$")
@@ -35,7 +42,6 @@ class Origin:
     currency: str = "USD"
     country: str = "us"
     adults: int | None = None
-    target: int | None = None
 
     @property
     def label(self) -> str:
@@ -74,10 +80,13 @@ class Trip:
 
 @dataclass(frozen=True)
 class Alerts:
-    notify: str
-    drop_percent: float
-    min_history_days: int
-    new_low_margin_percent: float = 2.0
+    summary_day: str = "monday"  # a weekday name, "daily" or "never"
+
+    def summary_due(self, today: date) -> bool:
+        """Whether the price summary goes out on ``today``."""
+        if self.summary_day in ("daily", "never"):
+            return self.summary_day == "daily"
+        return today.weekday() == SUMMARY_DAYS[self.summary_day]
 
 
 @dataclass(frozen=True)
@@ -177,14 +186,10 @@ def parse_config(raw: Mapping[str, Any]) -> Config:
     _unique((d.name for d in destinations), "destination name")
 
     alerts_raw = _table(raw, "alerts", required=False)
-    alerts = Alerts(
-        notify=str(_choice(alerts_raw.get("notify", "daily"), NOTIFY_MODES, "alerts.notify")),
-        drop_percent=_non_negative_number(alerts_raw.get("drop_percent", 8), "alerts.drop_percent"),
-        min_history_days=_non_negative_int(alerts_raw.get("min_history_days", 3), "alerts.min_history_days"),
-        new_low_margin_percent=_non_negative_number(
-            alerts_raw.get("new_low_margin_percent", 2), "alerts.new_low_margin_percent"
-        ),
-    )
+    summary_day = alerts_raw.get("summary_day", "monday")
+    if isinstance(summary_day, str):
+        summary_day = summary_day.lower()
+    alerts = Alerts(summary_day=str(_choice(summary_day, SUMMARY_DAYS, "alerts.summary_day")))
 
     details_raw = _table(raw, "details", required=False)
     details = Details(
@@ -250,8 +255,7 @@ def _origin(item: Any, index: int, trip: Trip) -> Origin:
     currency = _currency(item.get("currency", trip.currency), f"{where}.currency")
     country = _country(item.get("country", trip.country), f"{where}.country")
     adults = _positive_int(item["adults"], f"{where}.adults") if "adults" in item else None
-    target = _positive_int(item["target"], f"{where}.target") if "target" in item else None
-    return Origin(code, str(item.get("name") or code), currency, country, adults, target)
+    return Origin(code, str(item.get("name") or code), currency, country, adults)
 
 
 def _destination(item: Any, index: int) -> Destination:
@@ -344,12 +348,6 @@ def _non_negative_int(value: Any, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         raise ConfigError(f"{name} must be a whole number of 0 or more (got {value!r})")
     return value
-
-
-def _non_negative_number(value: Any, name: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
-        raise ConfigError(f"{name} must be a number of 0 or more (got {value!r})")
-    return float(value)
 
 
 def _bool(value: Any, name: str) -> bool:

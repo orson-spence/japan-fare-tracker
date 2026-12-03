@@ -18,7 +18,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from .config import Config, Origin
-from .fmt import money, percent_change
 from .store import Observation, SeriesKey
 
 
@@ -92,17 +91,6 @@ class SeriesView:
             return ()
         check = self.checks[index - 1]
         return self.by_check[check] if (day - check).days < freshness_days else ()
-
-    def previous_price(self, fare: Observation) -> int | None:
-        """What the same fare (same date) cost at this series' previous check, or None if it wasn't
-        priced then: a date that just went on sale, or a search running for the first time."""
-        index = bisect.bisect_left(self.checks, fare.checked_on)
-        if index == 0:
-            return None
-        for obs in self.by_check[self.checks[index - 1]]:
-            if obs.outbound_date == fare.outbound_date:
-                return obs.price
-        return None
 
 
 @dataclass(frozen=True)
@@ -210,7 +198,7 @@ def build_report(config: Config, observations: Iterable[Observation], today: dat
             lowest_before=min((point.fare.price for point in earlier), default=None),
         )
         views.append(view)
-        alert = _alert(config, view, today, history_days=len(earlier))
+        alert = _alert(config, view, today)
         if alert is not None:
             alerts.append(alert)
     return Report(today, tuple(views), tuple(alerts), len(check_days), config.refresh_days)
@@ -324,49 +312,34 @@ def _series_view(key: SeriesKey, by_day: Mapping[date, list[Observation]]) -> Se
     return SeriesView(key, checks, by_check)
 
 
-def _price_when_last_priced(view: OriginView, itinerary: Itinerary, today: date) -> int | None:
-    """The same itinerary's total before today's checks, or None if part of it is newly priced."""
-    total = 0
-    for leg in itinerary.legs:
-        if leg.checked_on != today:
-            total += leg.price  # this leg wasn't re-priced today
-            continue
-        series = view.series_for(leg)
-        before = series.previous_price(leg) if series is not None else None
-        if before is None:
-            return None
-        total += before
-    return total
+def _complete(config: Config, series: Sequence[SeriesView], day: date) -> bool:
+    """Whether every kind of fare to every destination has fresh prices on ``day``: one full
+    refresh cycle, so the day's best fare compares every option (round trips, one-ways, open-jaw)."""
+    fresh = config.freshness_days
+    priced = {(view.destination, view.kind) for view in series if view.prices_as_of(day, fresh)}
+    return all(
+        (destination.name, kind) in priced
+        for destination in config.destinations
+        for kind in config.search.kinds
+    )
 
 
-def _alert(config: Config, view: OriginView, today: date, *, history_days: int) -> Alert | None:
-    """Alert on an itinerary priced today that is a new low, a real price drop, or under the target.
+def _alert(config: Config, view: OriginView, today: date) -> Alert | None:
+    """Alert when the cheapest way to make the trip from a home city (any date, trip length or
+    route) is lower than it has ever been.
 
-    A price drop compares the same trip with what it cost when it was last priced. A cheaper best
-    fare that only appeared because new dates went on sale, or a search ran for the first time,
-    isn't called a drop; a new low on such a fare says it's newly priced.
+    Only days with a full cycle of prices count, so the first few days of partial prices never
+    alert, and the low has to beat every earlier full day. A fare that stays at the low, or comes
+    back up to it, doesn't alert again.
     """
-    best, previous = view.best, view.previous_best
-    if best is None or best.last_checked != today:
+    best = view.best
+    if best is None or best.last_checked != today or not _complete(config, view.series, today):
         return None
-    before = _price_when_last_priced(view, best, today)
-    reasons = []
-    margin = config.alerts.new_low_margin_percent / 100
-    if (
-        history_days >= config.alerts.min_history_days
-        and view.lowest_before is not None
-        and best.price < view.lowest_before
-        and best.price <= view.lowest_before * (1 - margin)
-    ):
-        reasons.append(
-            "lowest fare seen yet" if before is not None else "lowest fare seen yet, on newly priced dates"
-        )
-    if before is not None:
-        drop = -percent_change(before, best.price)
-        if drop > 0 and drop >= config.alerts.drop_percent:
-            reasons.append(f"down {drop:.0f}% since it was last priced")
-    target = view.origin.target
-    if target is not None and best.price <= target:
-        if previous is None or previous.price > target or best.price < previous.price:
-            reasons.append(f"at or under your {money(target, view.origin.currency)} target")
-    return Alert(view.origin, best, tuple(reasons)) if reasons else None
+    earlier = [
+        point.fare.price
+        for point in view.trend
+        if point.day < today and _complete(config, view.series, point.day)
+    ]
+    if not earlier or best.price >= min(earlier):
+        return None
+    return Alert(view.origin, best, ("lowest fare seen yet",))

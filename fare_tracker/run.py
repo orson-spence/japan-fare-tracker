@@ -169,9 +169,21 @@ def run_daily(
         notes=notes,
         banner=banner,
     )
-    message = build_message(report, details, errors, dashboard_url, notes=notes)
-
-    should_notify = notify and (config.alerts.notify == "daily" or bool(report.alerts) or bool(errors))
+    # The price summary goes out on its day (weekly by default); a new all-time low, or a run
+    # that hit problems, posts on any day without the summary. A day with nothing to post still
+    # builds the summary for the job log.
+    summary_due = config.alerts.summary_due(today)
+    urgent_news = bool(report.alerts) or bool(errors)
+    message = build_message(
+        report,
+        details,
+        errors,
+        dashboard_url,
+        notes=notes,
+        summary=summary_due or not urgent_news,
+        weekly=summary_due and config.alerts.summary_day != "daily",
+    )
+    should_notify = notify and (summary_due or urgent_news)
     failures = send_all(channels, message) if should_notify else []
     append_run(
         data_dir,

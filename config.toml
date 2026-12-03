@@ -42,7 +42,6 @@ searches_per_month = 250
 [[origins]]
 code = "LAX"
 name = "Los Angeles"
-# target = 750        # optional: alert whenever the best fare is at or under this (USD)
 # adults = 2          # optional: price this city for more than one traveler
 
 [[origins]]
@@ -69,12 +68,11 @@ name = "Osaka/Kyoto"
 id = "KIX"            # Kansai International, the airport for both Osaka and Kyoto (Kyoto has none)
 
 [alerts]
-# "daily": a summary posts to Discord every morning (silently, so it doesn't buzz phones)
-# and alerts post with a normal notification. "alerts": post only when there's an alert.
-notify = "daily"
-drop_percent = 8            # alert when the best fare drops at least this much since the last check
-min_history_days = 3        # days of history before anything counts as a "lowest yet"
-new_low_margin_percent = 2  # a "lowest yet" has to beat the old low by at least this much
+# The price summary posts silently once a week on this day: "monday" … "sunday", "daily", or
+# "never". Separately, a home city's cheapest trip (any date, trip length or route) hitting a
+# new all-time low posts an alert with a normal notification, on any day. Only days with a full
+# cycle of prices count toward the low, and a fare sitting at the low doesn't alert again.
+summary_day = "monday"
 
 [details]
 lookup_on_alert = true      # look up airline/stops for alerted fares (1 search per ticket)

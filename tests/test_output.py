@@ -170,15 +170,18 @@ class Recorder:
         self.messages.append(message)
 
 
-def test_daily_run_notifies_and_a_same_day_rerun_spends_nothing(config, tmp_path):
-    client = FakeClient(START)
+def test_summary_posts_on_monday_and_a_same_day_rerun_spends_nothing(config, tmp_path):
+    monday = date(2026, 12, 7)
+    client = FakeClient(monday)
     channel = Recorder()
-    first = run_daily(config, client, root=tmp_path, today=START, channels=[channel], log=lambda _: None)
+    first = run_daily(config, client, root=tmp_path, today=monday, channels=[channel], log=lambda _: None)
     count = len(load_observations(tmp_path / "data"))
-    again = run_daily(config, client, root=tmp_path, today=START, channels=[channel], log=lambda _: None)
+    again = run_daily(config, client, root=tmp_path, today=monday, channels=[channel], log=lambda _: None)
     assert first.searches_used == 8 and again.searches_used == 0  # the day's 8 are already spent
     assert len(load_observations(tmp_path / "data")) == count
     assert len(channel.messages) == 2 and again.notified
+    assert channel.messages[0].title == "Japan fares, weekly summary Dec 7"
+    assert not channel.messages[0].urgent  # the summary posts silently
 
 
 def test_first_days_say_prices_are_still_being_collected(config, tmp_path):
@@ -189,20 +192,29 @@ def test_first_days_say_prices_are_still_being_collected(config, tmp_path):
     assert "Still collecting prices" in (tmp_path / "DASHBOARD.md").read_text()
 
 
-def test_alerts_only_mode_stays_quiet_without_alerts(raw_config, tmp_path):
+def test_other_days_stay_quiet_without_alerts(raw_config, tmp_path):
     from fare_tracker.config import parse_config
 
-    raw = {**raw_config, "alerts": {**raw_config["alerts"], "notify": "alerts"}}
     channel = Recorder()
     result = run_daily(
-        parse_config(raw),
-        FakeClient(START),
+        parse_config(raw_config),
+        FakeClient(START),  # a Tuesday
         root=tmp_path,
         today=START,
         channels=[channel],
         log=lambda _: None,
     )
     assert channel.messages == [] and not result.notified
+    assert "LAX:" in result.message.body  # the job log still gets the summary
+
+
+def test_daily_summary_setting(raw_config, tmp_path):
+    from fare_tracker.config import parse_config
+
+    raw = {**raw_config, "alerts": {"summary_day": "daily"}}
+    channel = Recorder()
+    run_daily(parse_config(raw), FakeClient(START), root=tmp_path, today=START, channels=[channel], log=lambda _: None)
+    assert len(channel.messages) == 1 and channel.messages[0].title == "Japan fares, Tue Dec 1"
 
 
 def test_budget_guard_and_errors(config, tmp_path):

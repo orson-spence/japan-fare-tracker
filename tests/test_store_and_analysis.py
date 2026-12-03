@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import stat
 from datetime import UTC, date, datetime, timedelta
 
@@ -136,28 +137,57 @@ def test_out_of_scope_prices_are_ignored(raw_config):
 # --- alerts -----------------------------------------------------------------------
 
 
-def _history(n: int, start: int = 900) -> list:
-    return [obs(day(i), OCT1, start - i) for i in range(n)]
+def _round_trips_to_tokyo(raw_config):
+    """LAX to Tokyo, round trips only: one search is a full cycle, so every day is complete."""
+    raw = copy.deepcopy(raw_config)
+    raw["destinations"] = [d for d in raw["destinations"] if d["name"] == TOKYO]
+    return small_config(raw, search={"one_ways": False})
 
 
-def test_new_low_alert_needs_history_and_a_real_margin(raw_config):
-    config = small_config(raw_config)
-    history = _history(3)
-    assert build_report(config, history, day(2)).alerts == ()  # only 2 earlier days
-    assert build_report(config, [*history, obs(day(3), OCT1, 890)], day(3)).alerts == ()  # under 1% lower
-    (alert,) = build_report(config, [*history, obs(day(3), OCT1, 870)], day(3)).alerts
-    assert alert.reasons == ("lowest fare seen yet",)
+def _alerts(config, data, today):
+    return build_report(config, data, today).alerts
 
 
-def test_drop_and_target_alerts(raw_config):
-    raw = dict(raw_config)
-    raw["origins"] = [{**raw_config["origins"][0], "target": 800}]
-    config = small_config(raw)
-    data = [obs(day(0), OCT1, 900), obs(day(1), OCT1, 790)]
-    (alert,) = build_report(config, data, day(1)).alerts
-    assert alert.reasons == ("down 12% since it was last priced", "at or under your $800 target")
-    data.append(obs(day(2), OCT1, 795))  # still under target but not cheaper: no repeat
-    assert build_report(config, data, day(2)).alerts == ()
+def test_alert_only_on_a_new_all_time_low(raw_config):
+    config = _round_trips_to_tokyo(raw_config)
+    data = [obs(day(0), OCT1, 900)]
+    assert _alerts(config, data, day(0)) == ()  # nothing to compare with yet
+    assert _alerts(config, [*data, obs(day(1), OCT1, 900)], day(1)) == ()  # matching isn't new
+    data.append(obs(day(1), OCT1, 899))
+    (alert,) = _alerts(config, data, day(1))  # any amount lower counts
+    assert alert.reasons == ("lowest fare seen yet",) and alert.itinerary.price == 899
+    data.append(obs(day(2), OCT1, 899))
+    assert _alerts(config, data, day(2)) == ()  # staying at the low doesn't repeat
+    data += [obs(day(3), OCT1, 950), obs(day(4), OCT1, 899)]
+    assert _alerts(config, data, day(4)) == ()  # back down to the low isn't a new low
+    data.append(obs(day(5), OCT1, 880))
+    assert len(_alerts(config, data, day(5))) == 1
+
+
+def _full_cycle(checked):
+    """Every kind of fare to both cities, priced on one day; the best trip is the $900 round trip."""
+    fares = []
+    for city, round_trip in ((TOKYO, 900), (OSAKA, 1000)):
+        fares += [
+            obs(checked, OCT1, round_trip, destination=city),
+            obs(checked, OCT1, 600, kind="outbound", destination=city),
+            obs(checked, oct_(15), 600, kind="return", destination=city),
+        ]
+    return fares
+
+
+def test_no_alerts_until_a_full_cycle_and_partial_days_dont_set_the_low(raw_config):
+    config = small_config(raw_config)  # 2 cities x 3 kinds of fare
+    partial = [obs(day(0), OCT1, 800)]  # only Tokyo round trips priced: not a full comparison
+    data = [*partial, *_full_cycle(day(3))]
+    assert _alerts(config, data, day(3)) == ()  # first full day: nothing to compare with
+    cheaper = [o if o.price != 900 else obs(day(4), OCT1, 890) for o in _full_cycle(day(4))]
+    (alert,) = _alerts(config, [*data, *cheaper], day(4))  # beats $900; the partial $800 doesn't count
+    assert alert.itinerary.price == 890
+    # Once the cycle's prices go stale (4 days), a day with only some kinds re-priced is partial again.
+    late = [*data, obs(day(8), OCT1, 700)]
+    assert build_report(config, late, day(8)).origins[0].best.price == 700
+    assert _alerts(config, late, day(8)) == ()
 
 
 def test_no_alert_for_an_itinerary_not_priced_today(raw_config):
@@ -168,18 +198,13 @@ def test_no_alert_for_an_itinerary_not_priced_today(raw_config):
     assert report.alerts == ()
 
 
-def test_a_cheaper_date_that_just_went_on_sale_is_not_called_a_price_drop(raw_config):
-    config = small_config(raw_config)
+def test_a_new_low_on_dates_that_just_went_on_sale_counts(raw_config):
+    config = _round_trips_to_tokyo(raw_config)
     second = oct_(2)
     history = [o for i in range(3) for o in (obs(day(i), OCT1, 900 + i), obs(day(i), second, 910 + i))]
-
     new_date = [*history, obs(day(3), OCT1, 904), obs(day(3), second, 914), obs(day(3), oct_(3), 800)]
-    (alert,) = build_report(config, new_date, day(3)).alerts
-    assert alert.reasons == ("lowest fare seen yet, on newly priced dates",)
-
-    real_drop = [*history, obs(day(3), OCT1, 800), obs(day(3), second, 914)]
-    (alert,) = build_report(config, real_drop, day(3)).alerts
-    assert alert.reasons == ("lowest fare seen yet", "down 11% since it was last priced")
+    (alert,) = _alerts(config, new_date, day(3))
+    assert alert.itinerary.depart == oct_(3)
 
 
 def test_a_new_kind_of_fare_arriving_is_not_a_price_drop(raw_config):

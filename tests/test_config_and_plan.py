@@ -58,7 +58,7 @@ def test_budget_must_allow_a_search_a_day(raw_config):
         ("trip", "max_stops", 5, "trip.max_stops"),
         ("search", "searches_per_day", 0, "search.searches_per_day"),
         ("search", "one_ways", "yes", "true or false"),
-        ("alerts", "notify", "hourly", "alerts.notify"),
+        ("alerts", "summary_day", "someday", "alerts.summary_day"),
         ("schedule", "timezone", "Mars/Olympus", "time zone"),
     ],
 )

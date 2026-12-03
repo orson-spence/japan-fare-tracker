@@ -1,4 +1,4 @@
-"""Daily summary and alerts, sent to whichever channels have settings in the environment.
+"""Weekly price summary and new-low alerts, sent to whichever channels have settings in the environment.
 
 - ntfy (phone push): NTFY_TOPIC, optional NTFY_SERVER and NTFY_TOKEN
 - Discord: DISCORD_WEBHOOK_URL
@@ -13,6 +13,7 @@ import ssl
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from email.message import EmailMessage
 from typing import Protocol
 
@@ -43,8 +44,13 @@ def build_message(
     url: str | None,
     *,
     notes: Sequence[str] = (),
+    summary: bool = True,
+    weekly: bool = False,
 ) -> Message:
-    origin_lines = [_origin_line(view, report) for view in report.origins]
+    """The day's post. ``summary`` adds every home city's current best fare (``weekly`` shows the
+    change over the past week instead of since the previous check); without it the post carries
+    only the alerts and problems."""
+    origin_lines = [_origin_line(view, report, weekly=weekly) for view in report.origins] if summary else []
     plain_alerts = [_plain_alert(alert, details) for alert in report.alerts]
     md_alerts = [alert_text(alert, details) for alert in report.alerts]
 
@@ -58,12 +64,16 @@ def build_message(
             title += f" (+{len(report.alerts) - 1} more)"
     elif errors and not report.has_data:
         title = "Japan fares: today's check failed"
-    else:
+    elif summary and weekly:
+        title = f"Japan fares, weekly summary {short_date(report.today)}"
+    elif summary:
         title = f"Japan fares, {report.today:%a} {short_date(report.today)}"
+    else:
+        title = "Japan fares: problems with today's check"
 
     body = list(origin_lines)
     heading = f"🔔 **{title}**" if report.alerts else f"**{title}**"
-    md = [heading, *(f"- {line}" for line in _md_origin_lines(report))]
+    md = [heading, *(f"- {line}" for line in _md_origin_lines(origin_lines, report))]
     if plain_alerts:
         body += ["", *(f"🔔 {line}" for line in plain_alerts)]
         md += ["", *(f"🔔 {line}" for line in md_alerts)]
@@ -76,17 +86,22 @@ def build_message(
     if url:
         body += ["", f"Dashboard: {url}"]
         md += ["", f"[Open the dashboard]({url})"]
+    while body and body[0] == "":
+        body.pop(0)
     return Message(title, "\n".join(body), "\n".join(md), urgent=bool(report.alerts), url=url)
 
 
-def _origin_line(view: OriginView, report: Report) -> str:
+def _origin_line(view: OriginView, report: Report, *, weekly: bool = False) -> str:
     best = view.best
     if best is None:
         return f"{view.origin.code}: {report.waiting_text(view)}"
     currency = view.origin.currency
     parts = [f"{view.origin.code} {money(best.price, currency)}"]
-    if view.change:
-        parts[0] += f" {'▼' if view.change < 0 else '▲'}{money(abs(view.change), currency)}"
+    change, since = view.change, ""
+    if weekly:
+        change, since = _change_this_week(view, report.today), " this week"
+    if change:
+        parts[0] += f" {'▼' if change < 0 else '▲'}{money(abs(change), currency)}{since}"
     parts.append(best.route)
     parts.append(f"{date_span(best.depart, best.back)} ({best.trip_days}d)")
     if best.first_checked != report.today:
@@ -96,10 +111,21 @@ def _origin_line(view: OriginView, report: Report) -> str:
     return " · ".join(parts)
 
 
-def _md_origin_lines(report: Report) -> list[str]:
+def _change_this_week(view: OriginView, today: date) -> int | None:
+    """Best fare now versus the best known a week ago (or the oldest day, if less than a week)."""
+    if view.best is None:
+        return None
+    week_ago = today - timedelta(days=7)
+    before = [point for point in view.trend if point.day < today]
+    if not before:
+        return None
+    reference = next((p for p in reversed(before) if p.day <= week_ago), before[0])
+    return view.best.price - reference.fare.price
+
+
+def _md_origin_lines(origin_lines: Sequence[str], report: Report) -> list[str]:
     lines = []
-    for view in report.origins:
-        line = _origin_line(view, report)
+    for view, line in zip(report.origins, origin_lines):
         code = view.origin.code
         lines.append(f"**{code}**{line[len(code) :]}" if line.startswith(code) else line)
     return lines
@@ -174,7 +200,7 @@ class DiscordChannel:
                 "DISCORD_WEBHOOK_URL isn't a Discord webhook URL; it should start with "
                 "https://discord.com/api/webhooks/"
             )
-        # No link previews; the everyday summary posts silently so it doesn't buzz everyone's
+        # No link previews; the price summary posts silently so it doesn't buzz everyone's
         # phone, while alerts notify as usual.
         flags = DISCORD_SUPPRESS_EMBEDS | (0 if message.urgent else DISCORD_SUPPRESS_NOTIFICATIONS)
         payload = {

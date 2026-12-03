@@ -2,7 +2,7 @@
 
 Every morning this checks Google Flights for the cheapest way to get to **Tokyo or Osaka/Kyoto** from **Los Angeles, New York JFK, Jacksonville and Brisbane**. It looks at **14–18-day trips leaving Oct 1 – Nov 15, 2027**, and it compares round trips with pairs of one-way tickets, including landing in one city and flying home from the other. All prices are in USD.
 
-- Posts a summary to your **Discord** server every morning, plus an alert when a fare hits a new low or a trip gets cheaper.
+- Posts a price summary to your **Discord** server once a week (Monday morning), plus an alert whenever a home city's cheapest trip hits a new all-time low.
 - Saves every day's prices in this repo and updates [DASHBOARD.md](DASHBOARD.md) with trend charts, the cheapest fare for each route, and full price tables.
 - Stays inside **250 SerpApi searches a month**, which is the free plan.
 
@@ -55,14 +55,10 @@ gh workflow run track.yml            # first check; after that it runs every mor
 
 ## What lands in Discord
 
-- **Every morning:** one line per home city with the best fare, the change since the last check, the route (for example "into Tokyo, home from Osaka/Kyoto"), the dates and a sparkline. It posts *silently*, so it doesn't buzz anyone's phone.
+- **Weekly summary (Monday morning):** one line per home city with the best fare, the change over the past week, the route (for example "into Tokyo, home from Osaka/Kyoto"), the dates and a sparkline. It posts *silently*, so it doesn't buzz anyone's phone. Set `summary_day` to another weekday, `"daily"`, or `"never"`.
 - **First few days:** a line may say "still collecting prices" for up to 3 days, until each kind of fare has been priced once.
-- **Alerts 🔔:** posted with a normal notification when a home city's best fare:
-  - is the **lowest seen yet** (at least 2% under the old low, after 3 days of history),
-  - **got 8% or more cheaper since that same trip was last priced**, or
-  - goes **under your target** (`target = 750` under that city in `config.toml`).
-- **Newly priced dates:** when a new low is only on dates that just went on sale, or on a trip length that's being priced for the first time, the alert says "on newly priced dates" instead of calling it a price drop.
-- **Alerts only:** set `notify = "alerts"` if the group would rather see only the alerts.
+- **New-low alerts 🔔:** posted with a normal notification, on any day, when a home city's cheapest way to get to Japan and back (any date, trip length or route) drops below the lowest it has ever been. It doesn't repeat while the fare stays at that low. Only days with a full 3-day cycle of prices count, so nothing alerts until every kind of fare has been priced.
+- **Problems:** a run that hits errors (for example, out of searches) also posts, silently, so a broken tracker doesn't go unnoticed.
 - **Dashboard link:** each message links to the dashboard. Friends need access to open it: add them as collaborators, or make the repo public (the key and webhook are GitHub secrets, so nothing secret is in the repo).
 
 ## Reading the dashboard
@@ -86,7 +82,7 @@ gh workflow run track.yml            # first check; after that it runs every mor
 | `horizon_days` | How far ahead searches reach (330, just inside Google's ~331-day limit) |
 | `searches_per_month` | The search budget the tracker enforces (250) |
 | `currency`, `country` | Brisbane uses `country = "au"`, so its fares are what an Australian buyer pays, shown in USD |
-| `target` (per city) | Price that triggers an alert |
+| `summary_day` | Day the price summary posts (`"monday"`), or `"daily"` / `"never"` |
 | `adults` (per city) | Price several travelers flying together from one city |
 | `[[destinations]]` | Tokyo (`/m/07dfk`) and Osaka/Kyoto (`KIX`). One airport code or Google location ID each |
 
