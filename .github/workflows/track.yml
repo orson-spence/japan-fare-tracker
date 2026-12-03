@@ -46,3 +46,4 @@ jobs:
           git commit -m "Fare check $(TZ=America/Los_Angeles date +%F)"
           git pull --rebase --autostash
           git push
+# schedule owner refresh 2026-12-02
