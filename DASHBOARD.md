@@ -1,13 +1,13 @@
 # Japan fare tracker
 
-Round-trip economy fares for 1 adult: 14–18-day trips leaving **Oct 1 – Nov 15, 2027**, to Japan (any airport). Prices are Google Flights calendar fares (via SerpApi), checked every morning. To stay inside the search budget, one trip length is priced per day, so each length is re-priced every 5 days. Updated Tue, Dec 1, 2026.
+Cheapest economy fares for 1 adult: 14–18-day trips leaving **Oct 1 – Nov 15, 2027**, to Tokyo or Osaka/Kyoto. It prices round trips and one-way flights out and home, so a trip can land in one city and leave from another. Each fare is re-priced every 3 days (8 searches a day). Prices are from Google Flights (via SerpApi). Updated Wed, Dec 2, 2026.
 
-| From | Best fare now | Dates | Since last check | Lowest seen | Trend |
-|---|---:|---|---|---:|---|
-| Los Angeles (LAX) | **$829** | Oct 3 → 18 (15 days) | first check | $829 |  |
-| New York JFK (JFK) | **$840** | Oct 3 → 18 (15 days) | first check | $840 |  |
-| Jacksonville (JAX) | **$1,521** | Oct 3 → 18 (15 days) | first check | $1,521 |  |
-| Brisbane (BNE) | **$731** | Oct 1 → 16 (15 days) | first check | $731 |  |
+| From | Best fare now | Route | Dates | Since last check | Lowest seen | Trend |
+|---|---:|---|---|---|---:|---|
+| Los Angeles (LAX) | — | | Still collecting prices (a full comparison takes up to 3 days) | — | — | |
+| New York JFK (JFK) | — | | Still collecting prices (a full comparison takes up to 3 days) | — | — | |
+| Jacksonville (JAX) | — | | Still collecting prices (a full comparison takes up to 3 days) | — | — | |
+| Brisbane (BNE) | — | | Still collecting prices (a full comparison takes up to 3 days) | — | — | |
 
 ## Los Angeles (LAX)
 
@@ -18,28 +18,26 @@ Round-trip economy fares for 1 adult: 14–18-day trips leaving **Oct 1 – Nov 
 <details>
 <summary>Table view</summary>
 
-Price by departure date and trip length (last checked: 15-day Dec 1).
+One-way prices by flight date.
 
-| Departs | 15 days |
-|---|---:|
-| Oct 1 | $1,020 |
-| Oct 2 | $1,020 |
-| Oct 3 | **$829** |
-| Oct 4 | **$829** |
-| Oct 5 | $973 |
-| Oct 6 | $983 |
-| Oct 7 | $983 |
-| Oct 8 | $1,020 |
-| Oct 9 | $1,020 |
-| Oct 10 | $879 |
-| Oct 11 | **$829** |
-| Oct 12 | $973 |
+| Date | Home from Tokyo | Home from Osaka/Kyoto |
+|---|---:|---:|
+| Oct 15 | $437 | $655 |
+| Oct 16 | $486 | $655 |
+| Oct 17 | $486 | $655 |
+| Oct 18 | $486 | $655 |
+| Oct 19 | $486 | $655 |
+| Oct 20 | $486 | $655 |
+| Oct 21 | $486 | $671 |
+| Oct 22 | $486 | $671 |
+| Oct 23 | $486 | $711 |
+| Oct 24 | $486 | $716 |
+| Oct 25 | $486 | $671 |
+| Oct 26 | $486 | $671 |
+| Oct 27 | $486 | $671 |
+| Oct 28 | $486 | $671 |
 
-Best fare by day checked.
-
-| Checked | Best fare | Trip | Priced on |
-|---|---:|---|---|
-| Dec 1 | $829 | Oct 3 → 18 (15 days) | Dec 1 |
+No prices yet.
 
 </details>
 
@@ -52,28 +50,26 @@ Best fare by day checked.
 <details>
 <summary>Table view</summary>
 
-Price by departure date and trip length (last checked: 15-day Dec 1).
+One-way prices by flight date.
 
-| Departs | 15 days |
-|---|---:|
-| Oct 1 | $900 |
-| Oct 2 | $1,122 |
-| Oct 3 | **$840** |
-| Oct 4 | $1,072 |
-| Oct 5 | $1,072 |
-| Oct 6 | **$840** |
-| Oct 7 | $1,128 |
-| Oct 8 | $961 |
-| Oct 9 | $1,122 |
-| Oct 10 | **$840** |
-| Oct 11 | $1,072 |
-| Oct 12 | $1,072 |
+| Date | Home from Tokyo | Home from Osaka/Kyoto |
+|---|---:|---:|
+| Oct 15 | $840 | $814 |
+| Oct 16 | $796 | $671 |
+| Oct 17 | $796 | $814 |
+| Oct 18 | $668 | $671 |
+| Oct 19 | $668 | $671 |
+| Oct 20 | $796 | $814 |
+| Oct 21 | $668 | $671 |
+| Oct 22 | $796 | $814 |
+| Oct 23 | $796 | $671 |
+| Oct 24 | $828 | $814 |
+| Oct 25 | $668 | $671 |
+| Oct 26 | $668 | $671 |
+| Oct 27 | $796 | $814 |
+| Oct 28 | $668 | $671 |
 
-Best fare by day checked.
-
-| Checked | Best fare | Trip | Priced on |
-|---|---:|---|---|
-| Dec 1 | $840 | Oct 3 → 18 (15 days) | Dec 1 |
+No prices yet.
 
 </details>
 
@@ -86,28 +82,26 @@ Best fare by day checked.
 <details>
 <summary>Table view</summary>
 
-Price by departure date and trip length (last checked: 15-day Dec 1).
+One-way prices by flight date.
 
-| Departs | 15 days |
-|---|---:|
-| Oct 1 | $1,667 |
-| Oct 2 | $1,617 |
-| Oct 3 | **$1,521** |
-| Oct 4 | $1,567 |
-| Oct 5 | $1,567 |
-| Oct 6 | $1,572 |
-| Oct 7 | $1,617 |
-| Oct 8 | $1,667 |
-| Oct 9 | $1,623 |
-| Oct 10 | **$1,521** |
-| Oct 11 | $1,567 |
-| Oct 12 | $1,567 |
+| Date | Home from Tokyo | Home from Osaka/Kyoto |
+|---|---:|---:|
+| Oct 15 | $1,118 | $1,172 |
+| Oct 16 | $1,118 | $1,237 |
+| Oct 17 | $1,118 | $1,237 |
+| Oct 18 | $1,118 | $1,172 |
+| Oct 19 | $1,118 | $1,172 |
+| Oct 20 | $1,118 | $1,172 |
+| Oct 21 | $1,118 | $1,172 |
+| Oct 22 | $1,130 | $1,172 |
+| Oct 23 | $1,196 | $1,237 |
+| Oct 24 | $1,196 | $1,237 |
+| Oct 25 | $1,130 | $1,172 |
+| Oct 26 | $1,130 | $1,172 |
+| Oct 27 | $1,130 | $1,172 |
+| Oct 28 | $1,130 | $1,172 |
 
-Best fare by day checked.
-
-| Checked | Best fare | Trip | Priced on |
-|---|---:|---|---|
-| Dec 1 | $1,521 | Oct 3 → 18 (15 days) | Dec 1 |
+No prices yet.
 
 </details>
 
@@ -120,31 +114,29 @@ Best fare by day checked.
 <details>
 <summary>Table view</summary>
 
-Price by departure date and trip length (last checked: 15-day Dec 1).
+One-way prices by flight date.
 
-| Departs | 15 days |
-|---|---:|
-| Oct 1 | **$731** |
-| Oct 2 | $812 |
-| Oct 3 | $812 |
-| Oct 4 | **$731** |
-| Oct 5 | $812 |
-| Oct 6 | **$731** |
-| Oct 7 | $820 |
-| Oct 8 | **$731** |
-| Oct 9 | $820 |
-| Oct 10 | $877 |
-| Oct 11 | $834 |
-| Oct 12 | $812 |
+| Date | Home from Tokyo | Home from Osaka/Kyoto |
+|---|---:|---:|
+| Oct 15 | $588 | $651 |
+| Oct 16 | $373 | $651 |
+| Oct 17 | $511 | $514 |
+| Oct 18 | $511 | $514 |
+| Oct 19 | $373 | $514 |
+| Oct 20 | $511 | $514 |
+| Oct 21 | $373 | $651 |
+| Oct 22 | $511 | $651 |
+| Oct 23 | $373 | $651 |
+| Oct 24 | $511 | $679 |
+| Oct 25 | $511 | $679 |
+| Oct 26 | $373 | $651 |
+| Oct 27 | $511 | $514 |
+| Oct 28 | $511 | $514 |
 
-Best fare by day checked.
-
-| Checked | Best fare | Trip | Priced on |
-|---|---:|---|---|
-| Dec 1 | $731 | Oct 1 → 16 (15 days) | Dec 1 |
+No prices yet.
 
 </details>
 
 ---
 
-Last run used 4 searches · 8 of the 250-search monthly budget used this month (at most 8 a day) · SerpApi reports 235 left.
+Last run used 8 searches · 16 of the 250-search monthly budget used this month (at most 8 a day) · SerpApi reports 227 left.
