@@ -24,24 +24,24 @@
 <text x="402.5" y="306.0" class="tick" text-anchor="middle">Oct 29</text>
 <text x="487.1" y="306.0" class="tick" text-anchor="middle">Nov 5</text>
 <text x="571.7" y="306.0" class="tick" text-anchor="middle">Nov 12</text>
-<path class="line s1" d="M64.0,159.6 L76.1,170.0 L88.2,232.2 L100.3,180.8 L112.4,179.5 L124.4,186.2 L136.5,137.1 L148.6,159.6 L160.7,162.2 L172.8,186.2 L184.9,171.2 L197.0,175.8 L209.1,186.2 L221.2,153.3 L233.2,159.4 L245.3,136.3 L257.4,108.0"/>
+<path class="line s1" d="M64.0,162.2 L76.1,170.0 L88.2,232.2 L100.3,181.4 L112.4,232.2 L124.4,186.2 L136.5,137.1 L148.6,159.6 L160.7,162.4 L172.8,232.2 L184.9,173.0 L197.0,232.2 L209.1,186.2 L221.2,153.3 L233.2,170.6 L245.3,162.4 L257.4,108.0"/>
 <circle class="dot f1" cx="88.2" cy="232.2" r="4"/>
 <text x="80.2" y="254.2" class="label">Cheapest: Oct 3 → 18 · $840</text>
-<circle class="hit" cx="64.0" cy="159.6" r="10"><title>Oct 1 → 16 (15 days): $1,176, Tokyo round trip</title></circle>
+<circle class="hit" cx="64.0" cy="162.2" r="10"><title>Oct 1 → 17 (16 days): $1,164, Tokyo round trip</title></circle>
 <circle class="hit" cx="76.1" cy="170.0" r="10"><title>Oct 2 → 17 (15 days): $1,128, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="88.2" cy="232.2" r="10"><title>Oct 3 → 18 (15 days): $840, Tokyo round trip</title></circle>
-<circle class="hit" cx="100.3" cy="180.8" r="10"><title>Oct 4 → 19 (15 days): $1,078, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="112.4" cy="179.5" r="10"><title>Oct 5 → 19 (14 days): $1,084, Osaka/Kyoto, two one-ways</title></circle>
+<circle class="hit" cx="100.3" cy="181.4" r="10"><title>Oct 4 → 20 (16 days): $1,075, Tokyo round trip</title></circle>
+<circle class="hit" cx="112.4" cy="232.2" r="10"><title>Oct 5 → 21 (16 days): $840, Tokyo round trip</title></circle>
 <circle class="hit" cx="124.4" cy="186.2" r="10"><title>Oct 6 → 21 (15 days): $1,053, Tokyo round trip</title></circle>
 <circle class="hit" cx="136.5" cy="137.1" r="10"><title>Oct 7 → 22 (15 days): $1,280, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="148.6" cy="159.6" r="10"><title>Oct 8 → 23 (15 days): $1,176, Tokyo round trip</title></circle>
-<circle class="hit" cx="160.7" cy="162.2" r="10"><title>Oct 9 → 24 (15 days): $1,164, Tokyo round trip</title></circle>
-<circle class="hit" cx="172.8" cy="186.2" r="10"><title>Oct 10 → 25 (15 days): $1,053, Tokyo round trip</title></circle>
-<circle class="hit" cx="184.9" cy="171.2" r="10"><title>Oct 11 → 26 (15 days): $1,122, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="197.0" cy="175.8" r="10"><title>Oct 12 → 27 (15 days): $1,101, Osaka/Kyoto round trip</title></circle>
+<circle class="hit" cx="160.7" cy="162.4" r="10"><title>Oct 9 → 25 (16 days): $1,163, Tokyo round trip</title></circle>
+<circle class="hit" cx="172.8" cy="232.2" r="10"><title>Oct 10 → 26 (16 days): $840, Tokyo round trip</title></circle>
+<circle class="hit" cx="184.9" cy="173.0" r="10"><title>Oct 11 → 27 (16 days): $1,114, Tokyo round trip</title></circle>
+<circle class="hit" cx="197.0" cy="232.2" r="10"><title>Oct 12 → 28 (16 days): $840, Tokyo round trip</title></circle>
 <circle class="hit" cx="209.1" cy="186.2" r="10"><title>Oct 13 → 28 (15 days): $1,053, Tokyo round trip</title></circle>
 <circle class="hit" cx="221.2" cy="153.3" r="10"><title>Oct 14 → 29 (15 days): $1,205, Tokyo round trip</title></circle>
-<circle class="hit" cx="233.2" cy="159.4" r="10"><title>Oct 15 → 30 (15 days): $1,177, into Tokyo, home from Osaka/Kyoto</title></circle>
-<circle class="hit" cx="245.3" cy="136.3" r="10"><title>Oct 16 → 30 (14 days): $1,284, into Tokyo, home from Osaka/Kyoto</title></circle>
+<circle class="hit" cx="233.2" cy="170.6" r="10"><title>Oct 15 → 31 (16 days): $1,125, Tokyo round trip</title></circle>
+<circle class="hit" cx="245.3" cy="162.4" r="10"><title>Oct 16 → Nov 1 (16 days): $1,163, Tokyo round trip</title></circle>
 <circle class="hit" cx="257.4" cy="108.0" r="10"><title>Oct 17 → 31 (14 days): $1,415, Tokyo, two one-ways</title></circle>
 </svg>
