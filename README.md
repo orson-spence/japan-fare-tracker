@@ -1,6 +1,6 @@
 # Japan fare tracker
 
-Every morning this checks Google Flights for the cheapest way to get to **Tokyo or Osaka/Kyoto** from **Los Angeles, New York JFK, Miami and Brisbane**. It looks at **14–18-day trips leaving Oct 1 – Nov 15, 2027**, and it compares round trips with pairs of one-way tickets, including landing in one city and flying home from the other. All prices are in USD.
+Every morning this checks Google Flights for the cheapest way to get to **Tokyo or Osaka/Kyoto** from **Los Angeles, New York JFK, Miami, Palm Beach (DJT) and Brisbane**. It looks at **14–18-day trips leaving Oct 1 – Nov 15, 2027**, and it compares round trips with pairs of one-way tickets, including landing in one city and flying home from the other. All prices are in USD.
 
 - Posts a price summary to your **Discord** server once a week (Monday morning), plus an alert whenever a home city's cheapest trip hits a new all-time low.
 - Saves every day's prices in this repo and updates [DASHBOARD.md](DASHBOARD.md) with trend charts, the cheapest fare for each route, and full price tables.
@@ -29,7 +29,7 @@ It then picks the cheapest. The dashboard lists the best price for each of those
 
 ## How often prices update
 
-Four home cities × six searches = **24 searches** to re-price everything. The tracker runs **8 a day**, so **every fare is re-priced every 3 days**, and every home city gets fresh prices every day. The best fare on any day uses the latest price of everything, as long as it's no more than 3 days old.
+Five home cities × six searches = **30 searches** to re-price everything. The tracker runs **8 a day**, so **every fare is re-priced every 4 days**. The best fare on any day uses the latest price of everything, as long as it's no more than 4 days old.
 
 Google only prices flights about 331 days ahead, and a search that reaches past that returns nothing. So each search is trimmed to end inside the limit (`horizon_days = 330`), and later dates fill in by themselves. Early-October trips are priced from the start, and everything through Nov 15 is covered from early January 2027.
 
@@ -56,7 +56,7 @@ gh workflow run track.yml            # first check; after that it runs every mor
 ## What lands in Discord
 
 - **Weekly summary (Monday morning):** one line per home city with the best fare, the change over the past week, the route (for example "into Tokyo, home from Osaka/Kyoto"), the dates and a sparkline. It posts *silently*, so it doesn't buzz anyone's phone. Set `summary_day` to another weekday, `"daily"`, or `"never"`.
-- **First few days:** a line may say "still collecting prices" for up to 3 days, until each kind of fare has been priced once.
+- **First few days:** a line may say "still collecting prices" for up to 4 days, until each kind of fare has been priced once.
 - **New-low alerts 🔔:** posted with a normal notification, on any day, when a home city's cheapest way to get to Japan and back (any date, trip length or route) drops below the lowest it has ever been. It doesn't repeat while the fare stays at that low. Only days with a full 3-day cycle of prices count, so nothing alerts until every kind of fare has been priced.
 - **Problems:** a run that hits errors (for example, out of searches) also posts, silently, so a broken tracker doesn't go unnoticed.
 - **Dashboard link:** each message links to the dashboard. Friends need access to open it: add them as collaborators, or make the repo public (the key and webhook are GitHub secrets, so nothing secret is in the repo).
@@ -78,7 +78,7 @@ gh workflow run track.yml            # first check; after that it runs every mor
 | `return_by` | Drop trips that return after a date |
 | `trip_lengths` | Trip lengths in days (default 14–18) |
 | `round_trips`, `one_ways` | What to price. Turning one off frees searches and makes refreshes faster |
-| `searches_per_day` | Price checks per day (8 re-prices everything every 3 days) |
+| `searches_per_day` | Price checks per day (8 re-prices everything every 4 days) |
 | `horizon_days` | How far ahead searches reach (330, just inside Google's ~331-day limit) |
 | `searches_per_month` | The search budget the tracker enforces (250) |
 | `currency`, `country` | Brisbane uses `country = "au"`, so its fares are what an Australian buyer pays, shown in USD |

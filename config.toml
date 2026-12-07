@@ -29,8 +29,8 @@ max_stops = "any"     # "any", or 0 (nonstop only), 1, 2
 #             trip land in one city and leave from another (into Tokyo, home from Osaka).
 round_trips = true
 one_ways = true
-# Calendar searches a day. Everything above is 24 searches (4 home cities × 2 destinations
-# × 3 kinds), so 8 a day re-prices every fare every 3 days and stays inside 250 a month.
+# Calendar searches a day. Everything above is 30 searches (5 home cities × 2 destinations
+# × 3 kinds), so 8 a day re-prices every fare every 4 days and stays inside 250 a month.
 searches_per_day = 8
 
 [budget]
@@ -51,6 +51,10 @@ name = "New York JFK"
 [[origins]]
 code = "MIA"
 name = "Miami"
+
+[[origins]]
+code = "DJT"
+name = "Palm Beach"     # Palm Beach International, now Trump International; code was PBI until Aug 2026
 
 [[origins]]
 code = "BNE"

@@ -24,18 +24,18 @@ DEC1 = date(2026, 12, 1)
 
 
 def test_default_config(config):
-    assert [o.code for o in config.origins] == ["LAX", "JFK", "MIA", "BNE"]
+    assert [o.code for o in config.origins] == ["LAX", "JFK", "MIA", "DJT", "BNE"]
     assert [(d.name, d.search_id) for d in config.destinations] == [
         ("Tokyo", "/m/07dfk"),
         ("Osaka/Kyoto", "KIX"),
     ]
     assert config.trip.lengths == (14, 15, 16, 17, 18) and config.trip.horizon_days == 330
     assert config.search.kinds == ("round_trip", "outbound", "return")
-    assert config.searches_per_refresh == 24 and config.search.searches_per_day == 8
-    assert config.refresh_days == 3 and config.freshness_days == 4
+    assert config.searches_per_refresh == 30 and config.search.searches_per_day == 8
+    assert config.refresh_days == 4 and config.freshness_days == 5
     assert config.searches_per_month == 250 and config.daily_search_cap == 8
     assert {o.currency for o in config.origins} == {"USD"}
-    assert [o.country for o in config.origins] == ["us", "us", "us", "au"]
+    assert [o.country for o in config.origins] == ["us", "us", "us", "us", "au"]
 
 
 def test_budget_must_allow_a_search_a_day(raw_config):
@@ -103,12 +103,10 @@ def test_duplicate_origin(raw_config):
         parse_config(raw)
 
 
-def test_every_search_runs_once_per_refresh_and_every_origin_daily(config):
+def test_every_search_runs_once_per_refresh(config):
     days = [DEC1 + timedelta(days=i) for i in range(config.refresh_days)]
     seen = Counter(job for day in days for job in jobs_for(config, day))
     assert set(seen) == set(all_jobs(config)) and set(seen.values()) == {1}
-    for day in days:
-        assert {job.origin.code for job in jobs_for(config, day)} == {"LAX", "JFK", "MIA", "BNE"}
 
 
 def test_round_trips_rotate_through_the_lengths(config):
@@ -141,7 +139,7 @@ def test_first_searchable_day(raw_config, config):
 
 
 def test_queries_point_the_right_way(config):
-    queries = [q for i in range(3) for q in plan_queries(config, DEC1 + timedelta(days=i))]
+    queries = [q for i in range(config.refresh_days) for q in plan_queries(config, DEC1 + timedelta(days=i))]
     by_kind = {q.kind: q for q in queries if q.origin.code == "LAX" and q.destination.name == "Tokyo"}
     assert (by_kind["outbound"].departure_id, by_kind["outbound"].arrival_id) == ("LAX", "/m/07dfk")
     assert (by_kind["return"].departure_id, by_kind["return"].arrival_id) == ("/m/07dfk", "LAX")
@@ -149,8 +147,9 @@ def test_queries_point_the_right_way(config):
 
 
 def test_default_plan_fits_the_free_tier(config):
-    assert len(plan_queries(config, DEC1)) == 8
-    assert monthly_searches(config, DEC1) == 240
+    # 30 searches over 4 days: three days of 8 and one of 6.
+    assert sorted(len(plan_queries(config, DEC1 + timedelta(days=i))) for i in range(4)) == [6, 8, 8, 8]
+    assert monthly_searches(config, DEC1) == 224
 
 
 def test_chunks_split_long_ranges():

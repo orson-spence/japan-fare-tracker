@@ -59,7 +59,7 @@ class CalendarQuery:
 
 
 def all_jobs(config: Config) -> list[Job]:
-    """Every search in one refresh, ordered so each day's slice covers every origin."""
+    """Every search in one refresh, grouped by kind and destination so each day prices one or two of them."""
     return [
         Job(origin, destination, kind)
         for kind in config.search.kinds

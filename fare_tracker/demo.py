@@ -18,12 +18,13 @@ from .run import RunResult, run_daily
 from .serpapi import CalendarPrice, CalendarResult, FlightDetails
 
 #: Typical round-trip fare in USD from each home airport (made up, roughly realistic).
-_BASE = {"LAX": 880, "JFK": 1090, "MIA": 1220, "BNE": 980}
+_BASE = {"LAX": 880, "JFK": 1090, "MIA": 1220, "DJT": 1250, "BNE": 980}
 HORIZON_DAYS = 331
 NO_RESULTS = "Google Flights Calendar hasn't returned any results for this query."
 _AIRLINES = {
     "LAX": (("ZIPAIR",), 0, 700),
     "JFK": (("Japan Airlines",), 0, 840),
+    "DJT": (("Delta",), 1, 1060),
     "MIA": (("American",), 1, 1035),
     "BNE": (("Qantas",), 0, 590),
 }
