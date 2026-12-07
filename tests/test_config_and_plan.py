@@ -24,7 +24,7 @@ DEC1 = date(2026, 12, 1)
 
 
 def test_default_config(config):
-    assert [o.code for o in config.origins] == ["LAX", "JFK", "JAX", "BNE"]
+    assert [o.code for o in config.origins] == ["LAX", "JFK", "MIA", "BNE"]
     assert [(d.name, d.search_id) for d in config.destinations] == [
         ("Tokyo", "/m/07dfk"),
         ("Osaka/Kyoto", "KIX"),
@@ -108,7 +108,7 @@ def test_every_search_runs_once_per_refresh_and_every_origin_daily(config):
     seen = Counter(job for day in days for job in jobs_for(config, day))
     assert set(seen) == set(all_jobs(config)) and set(seen.values()) == {1}
     for day in days:
-        assert {job.origin.code for job in jobs_for(config, day)} == {"LAX", "JFK", "JAX", "BNE"}
+        assert {job.origin.code for job in jobs_for(config, day)} == {"LAX", "JFK", "MIA", "BNE"}
 
 
 def test_round_trips_rotate_through_the_lengths(config):

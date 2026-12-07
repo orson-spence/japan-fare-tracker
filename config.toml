@@ -49,8 +49,8 @@ code = "JFK"
 name = "New York JFK"
 
 [[origins]]
-code = "JAX"
-name = "Jacksonville"
+code = "MIA"
+name = "Miami"
 
 [[origins]]
 code = "BNE"

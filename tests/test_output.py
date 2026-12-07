@@ -150,7 +150,7 @@ def test_demo_run_writes_everything(config, tmp_path):
     result = run_demo(config, tmp_path, start=START, days=8, log=lambda _: None)
     assert len(list((tmp_path / "data" / "calendar").glob("*.csv"))) == 8
     assert (tmp_path / "data" / "runs.csv").read_text().count("\n") == 9
-    for code in ("LAX", "JFK", "JAX", "BNE"):
+    for code in ("LAX", "JFK", "MIA", "BNE"):
         for kind in ("trend", "dates"):
             ET.fromstring((tmp_path / "charts" / f"{code}-{kind}.svg").read_text())
     dashboard = (tmp_path / "DASHBOARD.md").read_text()

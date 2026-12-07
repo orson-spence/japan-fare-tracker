@@ -1,6 +1,6 @@
 # Japan fare tracker
 
-Every morning this checks Google Flights for the cheapest way to get to **Tokyo or Osaka/Kyoto** from **Los Angeles, New York JFK, Jacksonville and Brisbane**. It looks at **14–18-day trips leaving Oct 1 – Nov 15, 2027**, and it compares round trips with pairs of one-way tickets, including landing in one city and flying home from the other. All prices are in USD.
+Every morning this checks Google Flights for the cheapest way to get to **Tokyo or Osaka/Kyoto** from **Los Angeles, New York JFK, Miami and Brisbane**. It looks at **14–18-day trips leaving Oct 1 – Nov 15, 2027**, and it compares round trips with pairs of one-way tickets, including landing in one city and flying home from the other. All prices are in USD.
 
 - Posts a price summary to your **Discord** server once a week (Monday morning), plus an alert whenever a home city's cheapest trip hits a new all-time low.
 - Saves every day's prices in this repo and updates [DASHBOARD.md](DASHBOARD.md) with trend charts, the cheapest fare for each route, and full price tables.
@@ -103,7 +103,7 @@ Running locally uses searches from the same budget. The daily cap only sees runs
 ## Good to know
 
 - **Booking an open-jaw trip:** two one-way tickets are what the tracker prices. When you're ready to book "into Tokyo, home from Osaka", also price it as one **multi-city** ticket on Google Flights. On full-service airlines that can cost less than two one-ways.
-- **Round trips vs one-ways:** on some airlines two one-way tickets cost more than a round trip, especially from Jacksonville and Brisbane. That's why both are compared.
+- **Round trips vs one-ways:** on some airlines two one-way tickets cost more than a round trip, especially from Miami and Brisbane. That's why both are compared.
 - **Fares are per person, for 1 adult.** Seats at the lowest fare can run out. If several people will book together from one city, set `adults` for that city.
 - **Check the itinerary before booking.** Open the dates in Google Flights to see the actual flights, then book with the airline or a seller it lists.
 - **Empty searches explain themselves.** If SerpApi returns no prices, the run says why in the Discord summary and the dashboard footer.
