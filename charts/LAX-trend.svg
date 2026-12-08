@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="chart-title chart-desc">
 <title id="chart-title">Los Angeles (LAX): cheapest way to go, by day checked</title>
-<desc id="chart-desc">Cheapest way to go from Los Angeles (LAX) went from $829 on Dec 3 to $827 on Dec 6.</desc>
+<desc id="chart-desc">Cheapest way to go from Los Angeles (LAX) went from $829 on Dec 3 to $827 on Dec 7.</desc>
 <style>text{font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif}.title{font-size:15px;font-weight:600}.subtitle,.legend{font-size:12px}.tick{font-size:11px;font-variant-numeric:tabular-nums}.empty{font-size:13px}.label{font-size:12px;font-weight:600;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}.grid,.axis{stroke-width:1}.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dot{stroke-width:2}.hit{fill:transparent}.surface{fill:#ffffff}.title,.label{fill:#191919}.subtitle,.tick,.legend,.empty{fill:#666666}.label{stroke:#ffffff}.grid{stroke:#e7e7e7}.axis{stroke:#c2c2c2}.dot{stroke:#ffffff}.s1{stroke:#257de0}.f1{fill:#257de0}.s2{stroke:#f47230}.f2{fill:#f47230}.s3{stroke:#00b894}.f3{fill:#00b894}.s4{stroke:#f2a600}.f4{fill:#f2a600}.s5{stroke:#ee7fac}.f5{fill:#ee7fac}.s6{stroke:#008a17}.f6{fill:#008a17}.s7{stroke:#6a4ce2}.f7{fill:#6a4ce2}.s8{stroke:#ec4647}.f8{fill:#ec4647}@media (prefers-color-scheme: dark){.surface{fill:#191919}.title,.label{fill:#efefef}.subtitle,.tick,.legend,.empty{fill:#9c9c9c}.label{stroke:#191919}.grid{stroke:#303030}.axis{stroke:#474747}.dot{stroke:#191919}.s1{stroke:#338ced}.f1{fill:#338ced}.s2{stroke:#e76624}.f2{fill:#e76624}.s3{stroke:#00a888}.f3{fill:#00a888}.s4{stroke:#d28e05}.f4{fill:#d28e05}.s5{stroke:#e24d8b}.f5{fill:#e24d8b}.s6{stroke:#0aac23}.f6{fill:#0aac23}.s7{stroke:#9887ef}.f7{fill:#9887ef}.s8{stroke:#eb6263}.f8{fill:#eb6263}}</style>
 <rect class="surface" width="720" height="320" rx="10"/>
 <text x="20.0" y="30.0" class="title">Los Angeles (LAX): cheapest way to go, by day checked</text>
@@ -20,14 +20,16 @@
 <text x="54.0" y="68.0" class="tick" text-anchor="end" dominant-baseline="middle">$830</text>
 <line class="axis" x1="64" x2="608" y1="284.5" y2="284.5"/>
 <text x="64.0" y="306.0" class="tick" text-anchor="middle">Dec 3</text>
-<text x="245.3" y="306.0" class="tick" text-anchor="middle">Dec 4</text>
-<text x="426.7" y="306.0" class="tick" text-anchor="middle">Dec 5</text>
-<text x="608.0" y="306.0" class="tick" text-anchor="middle">Dec 6</text>
-<path class="line s1" d="M64.0,104.0 L245.3,104.0 L426.7,104.0 L608.0,248.0"/>
+<text x="200.0" y="306.0" class="tick" text-anchor="middle">Dec 4</text>
+<text x="336.0" y="306.0" class="tick" text-anchor="middle">Dec 5</text>
+<text x="472.0" y="306.0" class="tick" text-anchor="middle">Dec 6</text>
+<text x="608.0" y="306.0" class="tick" text-anchor="middle">Dec 7</text>
+<path class="line s1" d="M64.0,104.0 L200.0,104.0 L336.0,104.0 L472.0,248.0 L608.0,248.0"/>
 <circle class="dot f1" cx="608.0" cy="248.0" r="4"/>
 <text x="618.0" y="248.0" class="label" dominant-baseline="middle">$827</text>
 <circle class="hit" cx="64.0" cy="104.0" r="10"><title>Dec 3: $829, Osaka/Kyoto round trip, Oct 3 → 18 (15 days)</title></circle>
-<circle class="hit" cx="245.3" cy="104.0" r="10"><title>Dec 4: $829, Osaka/Kyoto round trip, Oct 3 → 18 (15 days) (priced Dec 3)</title></circle>
-<circle class="hit" cx="426.7" cy="104.0" r="10"><title>Dec 5: $829, Osaka/Kyoto round trip, Oct 3 → 18 (15 days) (priced Dec 3)</title></circle>
-<circle class="hit" cx="608.0" cy="248.0" r="10"><title>Dec 6: $827, Tokyo round trip, Oct 4 → 20 (16 days)</title></circle>
+<circle class="hit" cx="200.0" cy="104.0" r="10"><title>Dec 4: $829, Osaka/Kyoto round trip, Oct 3 → 18 (15 days) (priced Dec 3)</title></circle>
+<circle class="hit" cx="336.0" cy="104.0" r="10"><title>Dec 5: $829, Osaka/Kyoto round trip, Oct 3 → 18 (15 days) (priced Dec 3)</title></circle>
+<circle class="hit" cx="472.0" cy="248.0" r="10"><title>Dec 6: $827, Tokyo round trip, Oct 4 → 20 (16 days)</title></circle>
+<circle class="hit" cx="608.0" cy="248.0" r="10"><title>Dec 7: $827, Tokyo round trip, Oct 4 → 20 (16 days) (priced Dec 6)</title></circle>
 </svg>
