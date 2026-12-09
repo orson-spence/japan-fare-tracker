@@ -55,7 +55,7 @@ gh workflow run track.yml            # first check; after that it runs every mor
 
 ## What lands in Discord
 
-- **Weekly summary (Monday morning):** one line per home city with the best fare, the change over the past week, the route (for example "into Tokyo, home from Osaka/Kyoto"), the dates and a sparkline. It posts *silently*, so it doesn't buzz anyone's phone. Set `summary_day` to another weekday, `"daily"`, or `"never"`.
+- **Weekly summary (Monday morning):** one line per home city with the best fare, the change over the past week, the route (for example "into Tokyo, home from Osaka/Kyoto") and the dates. It posts *silently*, so it doesn't buzz anyone's phone. Set `summary_day` to another weekday, `"daily"`, or `"never"`.
 - **First few days:** a line may say "still collecting prices" for up to 4 days, until each kind of fare has been priced once.
 - **New-low alerts 🔔:** posted with a normal notification, on any day, when a home city's cheapest way to get to Japan and back (any date, trip length or route) drops below the lowest it has ever been. It doesn't repeat while the fare stays at that low. Only days with a full 3-day cycle of prices count, so nothing alerts until every kind of fare has been priced.
 - **Problems:** a run that hits errors (for example, out of searches) also posts, silently, so a broken tracker doesn't go unnoticed.

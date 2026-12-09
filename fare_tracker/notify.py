@@ -19,11 +19,10 @@ from typing import Protocol
 
 from .analysis import Alert, OriginView, Report
 from .dashboard import alert_text, flight_text, legs_text
-from .fmt import date_span, money, short_date, sparkline
+from .fmt import date_span, money, short_date
 from .store import DetailRecord, FareKey
 
 USER_AGENT = "japan-fare-tracker/1.0"
-TREND_POINTS = 10
 DISCORD_SUPPRESS_EMBEDS = 1 << 2
 DISCORD_SUPPRESS_NOTIFICATIONS = 1 << 12
 
@@ -118,8 +117,6 @@ def _origin_line(view: OriginView, report: Report, *, weekly: bool = False) -> s
     parts.append(f"{date_span(best.depart, best.back)} ({best.trip_days}d)")
     if best.first_checked != report.today:
         parts.append(f"priced {short_date(best.first_checked)}")
-    if len(view.trend) > 1:
-        parts.append(sparkline([point.fare.price for point in view.trend[-TREND_POINTS:]]))
     return " · ".join(parts)
 
 
