@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="chart-title chart-desc">
 <title id="chart-title">Brisbane (BNE): price by departure date</title>
-<desc id="chart-desc">17 departure dates priced; cheapest is Oct 4 → 18 (14 days) at $799, into Osaka/Kyoto, home from Tokyo.</desc>
+<desc id="chart-desc">20 departure dates priced; cheapest is Oct 4 → 18 (14 days) at $799, into Osaka/Kyoto, home from Tokyo.</desc>
 <style>text{font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif}.title{font-size:15px;font-weight:600}.subtitle,.legend{font-size:12px}.tick{font-size:11px;font-variant-numeric:tabular-nums}.empty{font-size:13px}.label{font-size:12px;font-weight:600;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}.grid,.axis{stroke-width:1}.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dot{stroke-width:2}.hit{fill:transparent}.surface{fill:#ffffff}.title,.label{fill:#191919}.subtitle,.tick,.legend,.empty{fill:#666666}.label{stroke:#ffffff}.grid{stroke:#e7e7e7}.axis{stroke:#c2c2c2}.dot{stroke:#ffffff}.s1{stroke:#257de0}.f1{fill:#257de0}.s2{stroke:#f47230}.f2{fill:#f47230}.s3{stroke:#00b894}.f3{fill:#00b894}.s4{stroke:#f2a600}.f4{fill:#f2a600}.s5{stroke:#ee7fac}.f5{fill:#ee7fac}.s6{stroke:#008a17}.f6{fill:#008a17}.s7{stroke:#6a4ce2}.f7{fill:#6a4ce2}.s8{stroke:#ec4647}.f8{fill:#ec4647}@media (prefers-color-scheme: dark){.surface{fill:#191919}.title,.label{fill:#efefef}.subtitle,.tick,.legend,.empty{fill:#9c9c9c}.label{stroke:#191919}.grid{stroke:#303030}.axis{stroke:#474747}.dot{stroke:#191919}.s1{stroke:#338ced}.f1{fill:#338ced}.s2{stroke:#e76624}.f2{fill:#e76624}.s3{stroke:#00a888}.f3{fill:#00a888}.s4{stroke:#d28e05}.f4{fill:#d28e05}.s5{stroke:#e24d8b}.f5{fill:#e24d8b}.s6{stroke:#0aac23}.f6{fill:#0aac23}.s7{stroke:#9887ef}.f7{fill:#9887ef}.s8{stroke:#eb6263}.f8{fill:#eb6263}}</style>
 <rect class="surface" width="720" height="320" rx="10"/>
 <text x="20.0" y="30.0" class="title">Brisbane (BNE): price by departure date</text>
@@ -22,7 +22,7 @@
 <text x="402.5" y="306.0" class="tick" text-anchor="middle">Oct 29</text>
 <text x="487.1" y="306.0" class="tick" text-anchor="middle">Nov 5</text>
 <text x="571.7" y="306.0" class="tick" text-anchor="middle">Nov 12</text>
-<path class="line s1" d="M64.0,225.1 L76.1,225.1 L88.2,224.1 L100.3,230.5 L112.4,225.1 L124.4,191.7 L136.5,225.1 L148.6,225.1 L160.7,223.5 L172.8,187.9 L184.9,221.9 L197.0,225.1 L209.1,191.7 L221.2,225.1 L233.2,225.1 L245.3,225.1 L257.4,111.2"/>
+<path class="line s1" d="M64.0,225.1 L76.1,225.1 L88.2,224.1 L100.3,230.5 L112.4,225.1 L124.4,191.7 L136.5,225.1 L148.6,225.1 L160.7,223.5 L172.8,187.9 L184.9,221.9 L197.0,225.1 L209.1,191.7 L221.2,225.1 L233.2,225.1 L245.3,225.1 L257.4,111.2 L269.5,111.2 L281.6,111.2 L293.7,88.0"/>
 <circle class="dot f1" cx="100.3" cy="230.5" r="4"/>
 <text x="92.3" y="252.5" class="label">Cheapest: Oct 4 → 18 · $799</text>
 <circle class="hit" cx="64.0" cy="225.1" r="10"><title>Oct 1 → 17 (16 days): $809, Tokyo round trip</title></circle>
@@ -41,5 +41,8 @@
 <circle class="hit" cx="221.2" cy="225.1" r="10"><title>Oct 14 → 30 (16 days): $809, Tokyo round trip</title></circle>
 <circle class="hit" cx="233.2" cy="225.1" r="10"><title>Oct 15 → 31 (16 days): $809, Tokyo round trip</title></circle>
 <circle class="hit" cx="245.3" cy="225.1" r="10"><title>Oct 16 → Nov 1 (16 days): $809, Tokyo round trip</title></circle>
-<circle class="hit" cx="257.4" cy="111.2" r="10"><title>Oct 17 → 31 (14 days): $1,020, Tokyo, two one-ways</title></circle>
+<circle class="hit" cx="257.4" cy="111.2" r="10"><title>Oct 17 → Nov 3 (17 days): $1,020, Tokyo, two one-ways</title></circle>
+<circle class="hit" cx="269.5" cy="111.2" r="10"><title>Oct 18 → Nov 3 (16 days): $1,020, Tokyo, two one-ways</title></circle>
+<circle class="hit" cx="281.6" cy="111.2" r="10"><title>Oct 19 → Nov 3 (15 days): $1,020, Tokyo, two one-ways</title></circle>
+<circle class="hit" cx="293.7" cy="88.0" r="10"><title>Oct 20 → Nov 3 (14 days): $1,063, Tokyo, two one-ways</title></circle>
 </svg>
