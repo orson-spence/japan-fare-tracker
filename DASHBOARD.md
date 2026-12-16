@@ -549,11 +549,6 @@ Best fare by day checked.
 
 ---
 
-Last run used 8 searches · 108 of the 250-search monthly budget used this month (at most 8 a day) · SerpApi reports 135 left.
+Last run used 0 searches · 108 of the 250-search monthly budget used this month (at most 8 a day) · SerpApi reports 135 left.
 
-- LAX → Tokyo, one-way: no prices returned (Google Flights Calendar hasn't returned any results for this query.).
-- JFK → Tokyo, one-way: no prices returned (Google Flights Calendar hasn't returned any results for this query.).
-- MIA → Tokyo, one-way: no prices returned (Google Flights Calendar hasn't returned any results for this query.).
-- DJT → Tokyo, one-way: no prices returned (Google Flights Calendar hasn't returned any results for this query.).
-- BNE → Tokyo, one-way: no prices returned (Google Flights Calendar hasn't returned any results for this query.).
-- LAX → Osaka/Kyoto, one-way: no prices returned (Google Flights Calendar hasn't returned any results for this query.).
+- Daily search limit reached (8 a day keeps the month under 250); skipped 8 of today's checks.
