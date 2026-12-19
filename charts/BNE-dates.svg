@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="chart-title chart-desc">
 <title id="chart-title">Brisbane (BNE): price by departure date</title>
-<desc id="chart-desc">28 departure dates priced; cheapest is Oct 7 → 23 (16 days) at $791, Tokyo round trip.</desc>
+<desc id="chart-desc">29 departure dates priced; cheapest is Oct 3 → 19 (16 days) at $789, Osaka/Kyoto round trip.</desc>
 <style>text{font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif}.title{font-size:15px;font-weight:600}.subtitle,.legend{font-size:12px}.tick{font-size:11px;font-variant-numeric:tabular-nums}.empty{font-size:13px}.label{font-size:12px;font-weight:600;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}.grid,.axis{stroke-width:1}.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dot{stroke-width:2}.hit{fill:transparent}.surface{fill:#ffffff}.title,.label{fill:#191919}.subtitle,.tick,.legend,.empty{fill:#666666}.label{stroke:#ffffff}.grid{stroke:#e7e7e7}.axis{stroke:#c2c2c2}.dot{stroke:#ffffff}.s1{stroke:#257de0}.f1{fill:#257de0}.s2{stroke:#f47230}.f2{fill:#f47230}.s3{stroke:#00b894}.f3{fill:#00b894}.s4{stroke:#f2a600}.f4{fill:#f2a600}.s5{stroke:#ee7fac}.f5{fill:#ee7fac}.s6{stroke:#008a17}.f6{fill:#008a17}.s7{stroke:#6a4ce2}.f7{fill:#6a4ce2}.s8{stroke:#ec4647}.f8{fill:#ec4647}@media (prefers-color-scheme: dark){.surface{fill:#191919}.title,.label{fill:#efefef}.subtitle,.tick,.legend,.empty{fill:#9c9c9c}.label{stroke:#191919}.grid{stroke:#303030}.axis{stroke:#474747}.dot{stroke:#191919}.s1{stroke:#338ced}.f1{fill:#338ced}.s2{stroke:#e76624}.f2{fill:#e76624}.s3{stroke:#00a888}.f3{fill:#00a888}.s4{stroke:#d28e05}.f4{fill:#d28e05}.s5{stroke:#e24d8b}.f5{fill:#e24d8b}.s6{stroke:#0aac23}.f6{fill:#0aac23}.s7{stroke:#9887ef}.f7{fill:#9887ef}.s8{stroke:#eb6263}.f8{fill:#eb6263}}</style>
 <rect class="surface" width="720" height="320" rx="10"/>
 <text x="20.0" y="30.0" class="title">Brisbane (BNE): price by departure date</text>
@@ -20,22 +20,22 @@
 <text x="402.5" y="306.0" class="tick" text-anchor="middle">Oct 29</text>
 <text x="487.1" y="306.0" class="tick" text-anchor="middle">Nov 5</text>
 <text x="571.7" y="306.0" class="tick" text-anchor="middle">Nov 12</text>
-<path class="line s1" d="M64.0,204.8 L76.1,206.2 L88.2,167.4 L100.3,223.5 L112.4,212.0 L124.4,157.3 L136.5,225.0 L148.6,184.6 L160.7,165.9 L172.8,89.6 L184.9,206.2 L197.0,160.2 L209.1,176.0 L221.2,206.2 L233.2,160.2 L245.3,161.6 L257.4,160.2 L269.5,160.2 L281.6,160.2 L293.7,125.6 L305.8,161.6 L317.9,160.2 L330.0,206.2 L342.0,160.2 L354.1,206.2 L366.2,160.2 L378.3,125.6 L390.4,157.3"/>
-<circle class="dot f1" cx="136.5" cy="225.0" r="4"/>
-<text x="128.5" y="247.0" class="label">Cheapest: Oct 7 → 23 · $791</text>
-<circle class="hit" cx="64.0" cy="204.8" r="10"><title>Oct 1 → 17 (16 days): $805, Tokyo round trip</title></circle>
+<path class="line s1" d="M64.0,219.2 L76.1,206.2 L88.2,227.8 L100.3,223.5 L112.4,213.4 L124.4,203.4 L136.5,225.0 L148.6,184.6 L160.7,165.9 L172.8,89.6 L184.9,206.2 L197.0,171.7 L209.1,176.0 L221.2,206.2 L233.2,160.2 L245.3,161.6 L257.4,160.2 L269.5,160.2 L281.6,160.2 L293.7,125.6 L305.8,161.6 L317.9,160.2 L330.0,206.2 L342.0,160.2 L354.1,206.2 L366.2,160.2 L378.3,125.6 L390.4,157.3 L402.5,153.0"/>
+<circle class="dot f1" cx="88.2" cy="227.8" r="4"/>
+<text x="80.2" y="249.8" class="label">Cheapest: Oct 3 → 19 · $789</text>
+<circle class="hit" cx="64.0" cy="219.2" r="10"><title>Oct 1 → 17 (16 days): $795, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="76.1" cy="206.2" r="10"><title>Oct 2 → 17 (15 days): $804, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="88.2" cy="167.4" r="10"><title>Oct 3 → 18 (15 days): $831, Osaka/Kyoto round trip</title></circle>
+<circle class="hit" cx="88.2" cy="227.8" r="10"><title>Oct 3 → 19 (16 days): $789, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="100.3" cy="223.5" r="10"><title>Oct 4 → 19 (15 days): $792, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="112.4" cy="212.0" r="10"><title>Oct 5 → 21 (16 days): $800, Tokyo round trip</title></circle>
-<circle class="hit" cx="124.4" cy="157.3" r="10"><title>Oct 6 → 22 (16 days): $838, Tokyo round trip</title></circle>
+<circle class="hit" cx="112.4" cy="213.4" r="10"><title>Oct 5 → 19 (14 days): $799, Tokyo, two one-ways</title></circle>
+<circle class="hit" cx="124.4" cy="203.4" r="10"><title>Oct 6 → 20 (14 days): $806, Tokyo, two one-ways</title></circle>
 <circle class="hit" cx="136.5" cy="225.0" r="10"><title>Oct 7 → 23 (16 days): $791, Tokyo round trip</title></circle>
-<circle class="hit" cx="148.6" cy="184.6" r="10"><title>Oct 8 → 24 (16 days): $819, Tokyo round trip</title></circle>
-<circle class="hit" cx="160.7" cy="165.9" r="10"><title>Oct 9 → 25 (16 days): $832, Tokyo round trip</title></circle>
+<circle class="hit" cx="148.6" cy="184.6" r="10"><title>Oct 8 → 22 (14 days): $819, Tokyo, two one-ways</title></circle>
+<circle class="hit" cx="160.7" cy="165.9" r="10"><title>Oct 9 → 23 (14 days): $832, Tokyo, two one-ways</title></circle>
 <circle class="hit" cx="172.8" cy="89.6" r="10"><title>Oct 10 → 26 (16 days): $885, Tokyo round trip</title></circle>
 <circle class="hit" cx="184.9" cy="206.2" r="10"><title>Oct 11 → 27 (16 days): $804, Tokyo round trip</title></circle>
-<circle class="hit" cx="197.0" cy="160.2" r="10"><title>Oct 12 → 27 (15 days): $836, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="209.1" cy="176.0" r="10"><title>Oct 13 → 29 (16 days): $825, Tokyo round trip</title></circle>
+<circle class="hit" cx="197.0" cy="171.7" r="10"><title>Oct 12 → 28 (16 days): $828, Osaka/Kyoto round trip</title></circle>
+<circle class="hit" cx="209.1" cy="176.0" r="10"><title>Oct 13 → 27 (14 days): $825, Tokyo, two one-ways</title></circle>
 <circle class="hit" cx="221.2" cy="206.2" r="10"><title>Oct 14 → 29 (15 days): $804, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="233.2" cy="160.2" r="10"><title>Oct 15 → 30 (15 days): $836, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="245.3" cy="161.6" r="10"><title>Oct 16 → 31 (15 days): $835, Osaka/Kyoto round trip</title></circle>
@@ -51,4 +51,5 @@
 <circle class="hit" cx="366.2" cy="160.2" r="10"><title>Oct 26 → Nov 10 (15 days): $836, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="378.3" cy="125.6" r="10"><title>Oct 27 → Nov 12 (16 days): $860, Tokyo round trip</title></circle>
 <circle class="hit" cx="390.4" cy="157.3" r="10"><title>Oct 28 → Nov 13 (16 days): $838, Tokyo round trip</title></circle>
+<circle class="hit" cx="402.5" cy="153.0" r="10"><title>Oct 29 → Nov 14 (16 days): $841, Osaka/Kyoto round trip</title></circle>
 </svg>
