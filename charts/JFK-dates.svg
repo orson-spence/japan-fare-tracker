@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="chart-title chart-desc">
 <title id="chart-title">New York JFK (JFK): price by departure date</title>
-<desc id="chart-desc">36 departure dates priced; cheapest is Oct 31 → Nov 17 (17 days) at $1,053, Tokyo round trip.</desc>
+<desc id="chart-desc">37 departure dates priced; cheapest is Oct 31 → Nov 17 (17 days) at $1,053, Tokyo round trip.</desc>
 <style>text{font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif}.title{font-size:15px;font-weight:600}.subtitle,.legend{font-size:12px}.tick{font-size:11px;font-variant-numeric:tabular-nums}.empty{font-size:13px}.label{font-size:12px;font-weight:600;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}.grid,.axis{stroke-width:1}.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dot{stroke-width:2}.hit{fill:transparent}.surface{fill:#ffffff}.title,.label{fill:#191919}.subtitle,.tick,.legend,.empty{fill:#666666}.label{stroke:#ffffff}.grid{stroke:#e7e7e7}.axis{stroke:#c2c2c2}.dot{stroke:#ffffff}.s1{stroke:#257de0}.f1{fill:#257de0}.s2{stroke:#f47230}.f2{fill:#f47230}.s3{stroke:#00b894}.f3{fill:#00b894}.s4{stroke:#f2a600}.f4{fill:#f2a600}.s5{stroke:#ee7fac}.f5{fill:#ee7fac}.s6{stroke:#008a17}.f6{fill:#008a17}.s7{stroke:#6a4ce2}.f7{fill:#6a4ce2}.s8{stroke:#ec4647}.f8{fill:#ec4647}@media (prefers-color-scheme: dark){.surface{fill:#191919}.title,.label{fill:#efefef}.subtitle,.tick,.legend,.empty{fill:#9c9c9c}.label{stroke:#191919}.grid{stroke:#303030}.axis{stroke:#474747}.dot{stroke:#191919}.s1{stroke:#338ced}.f1{fill:#338ced}.s2{stroke:#e76624}.f2{fill:#e76624}.s3{stroke:#00a888}.f3{fill:#00a888}.s4{stroke:#d28e05}.f4{fill:#d28e05}.s5{stroke:#e24d8b}.f5{fill:#e24d8b}.s6{stroke:#0aac23}.f6{fill:#0aac23}.s7{stroke:#9887ef}.f7{fill:#9887ef}.s8{stroke:#eb6263}.f8{fill:#eb6263}}</style>
 <rect class="surface" width="720" height="320" rx="10"/>
 <text x="20.0" y="30.0" class="title">New York JFK (JFK): price by departure date</text>
@@ -24,7 +24,7 @@
 <text x="402.5" y="306.0" class="tick" text-anchor="middle">Oct 29</text>
 <text x="487.1" y="306.0" class="tick" text-anchor="middle">Nov 5</text>
 <text x="571.7" y="306.0" class="tick" text-anchor="middle">Nov 12</text>
-<path class="line s1" d="M64.0,204.9 L76.1,185.5 L88.2,205.4 L100.3,207.1 L112.4,205.4 L124.4,141.9 L136.5,111.2 L148.6,204.9 L160.7,186.8 L172.8,186.8 L184.9,166.5 L197.0,205.4 L209.1,152.7 L221.2,146.6 L233.2,186.8 L245.3,186.8 L257.4,186.8 L269.5,207.1 L281.6,204.9 L293.7,166.5 L305.8,146.6 L317.9,186.8 L330.0,185.5 L342.0,186.8 L354.1,208.4 L366.2,186.8 L378.3,166.5 L390.4,174.3 L402.5,204.9 L414.6,186.8 L426.7,217.9 L438.8,164.8 L450.8,204.9 L462.9,164.8 L475.0,164.8 L487.1,138.8"/>
+<path class="line s1" d="M64.0,204.9 L76.1,185.5 L88.2,205.4 L100.3,207.1 L112.4,205.4 L124.4,141.9 L136.5,111.2 L148.6,204.9 L160.7,186.8 L172.8,186.8 L184.9,166.5 L197.0,205.4 L209.1,152.7 L221.2,146.6 L233.2,186.8 L245.3,186.8 L257.4,186.8 L269.5,207.1 L281.6,204.9 L293.7,166.5 L305.8,146.6 L317.9,186.8 L330.0,185.5 L342.0,186.8 L354.1,208.4 L366.2,186.8 L378.3,166.5 L390.4,174.3 L402.5,204.9 L414.6,186.8 L426.7,217.9 L438.8,164.8 L450.8,204.9 L462.9,164.8 L475.0,164.8 L487.1,138.8 L499.2,117.2"/>
 <circle class="dot f1" cx="426.7" cy="217.9" r="4"/>
 <text x="426.7" y="239.9" class="label" text-anchor="middle">Cheapest: Oct 31 → Nov 17 · $1,053</text>
 <circle class="hit" cx="64.0" cy="204.9" r="10"><title>Oct 1 → 18 (17 days): $1,083, Tokyo round trip</title></circle>
@@ -63,4 +63,5 @@
 <circle class="hit" cx="462.9" cy="164.8" r="10"><title>Nov 3 → 17 (14 days): $1,176, Tokyo, two one-ways</title></circle>
 <circle class="hit" cx="475.0" cy="164.8" r="10"><title>Nov 4 → 18 (14 days): $1,176, Tokyo, two one-ways</title></circle>
 <circle class="hit" cx="487.1" cy="138.8" r="10"><title>Nov 5 → 19 (14 days): $1,236, Tokyo, two one-ways</title></circle>
+<circle class="hit" cx="499.2" cy="117.2" r="10"><title>Nov 6 → 20 (14 days): $1,286, into Tokyo, home from Osaka/Kyoto</title></circle>
 </svg>
