@@ -1,14 +1,18 @@
 # Japan fare tracker
 
-Cheapest economy fares for 1 adult: 14–18-day trips leaving **Oct 1 – Nov 15, 2027**, to Tokyo or Osaka/Kyoto. It prices round trips and one-way flights out and home, so a trip can land in one city and leave from another. Each fare is re-priced every 4 days (8 searches a day). Prices are from Google Flights (via SerpApi). Updated Tue, Dec 29, 2026.
+Cheapest economy fares for 1 adult: 14–18-day trips leaving **Oct 1 – Nov 15, 2027**, to Tokyo or Osaka/Kyoto. It prices round trips and one-way flights out and home, so a trip can land in one city and leave from another. Each fare is re-priced every 4 days (8 searches a day). Prices are from Google Flights (via SerpApi). Updated Wed, Dec 30, 2026.
 
 | From | Best fare now | Route | Dates | Since last check | Lowest seen | Trend |
 |---|---:|---|---|---|---:|---|
-| Los Angeles (LAX) | **$827** | Tokyo round trip | Oct 3 → 21 (18 days) · priced Dec 26 | no change | $827 | `▄▄▄▄▄▄▄▄▄▄▄▄▄▄` |
-| New York JFK (JFK) | **$839** | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) · priced Dec 26 | no change | $839 | `▁█▁▁▁▁▁▆▆▆▁▁▁▁` |
-| Miami (MIA) | **$1,261** | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) · priced Dec 26 | no change | $1,201 | `█▇▂▂▂▂▂▂▁▁▁▂▂▂` |
-| Palm Beach (DJT) | **$1,234** | Tokyo round trip | Oct 18 → Nov 5 (18 days) · priced Dec 26 | no change | $1,201 | `██▅▅▅▅▅▂▁▁▁▁▂▂` |
-| Brisbane (BNE) | **$597** | into Osaka/Kyoto, home from Tokyo | Oct 1 → 17 (16 days) · priced Dec 28 | ▼ $1 | $588 | `█████▁▁▁▁▁▁▁▁▁` |
+| Los Angeles (LAX) | **$826** | Tokyo round trip | Oct 3 → 17 (14 days) | ▼ $1 | **$826** (new) | `█████████████▁` |
+| New York JFK (JFK) | **$839** | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) · priced Dec 26 | no change | $839 | `█▁▁▁▁▁▆▆▆▁▁▁▁▁` |
+| Miami (MIA) | **$1,261** | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) · priced Dec 26 | no change | $1,201 | `█▂▂▂▂▂▂▁▁▁▃▃▃▃` |
+| Palm Beach (DJT) | **$1,234** | Tokyo round trip | Oct 18 → Nov 1 (14 days) | no change | $1,201 | `█▅▅▅▅▅▂▁▁▁▁▂▂▂` |
+| Brisbane (BNE) | **$592** | Tokyo round trip | Oct 3 → 17 (14 days) | ▼ $5 | $588 | `████▁▁▁▁▁▁▁▁▁▁` |
+
+## Today's alerts
+
+- **Los Angeles (LAX):** $826 for Oct 3 → 17 (14 days), Tokyo round trip (one round-trip ticket). Lowest fare seen yet.
 
 ## Los Angeles (LAX)
 
@@ -20,7 +24,7 @@ Cheapest economy fares for 1 adult: 14–18-day trips leaving **Oct 1 – Nov 15
 
 | Route | Best fare | Dates | Tickets |
 |---|---:|---|---|
-| Round trip, Tokyo | $827 | Oct 3 → 21 (18 days) | one round-trip ticket |
+| Round trip, Tokyo | $826 | Oct 3 → 17 (14 days) | one round-trip ticket |
 | Round trip, Osaka/Kyoto | $828 | Oct 3 → 21 (18 days) | one round-trip ticket |
 | Into Tokyo, home from Osaka/Kyoto | $1,072 | Oct 3 → 17 (14 days) | $423 out Oct 3 + $649 home Oct 17 |
 | Into Osaka/Kyoto, home from Tokyo | $904 | Oct 3 → 17 (14 days) | $423 out Oct 3 + $481 home Oct 17 |
@@ -34,45 +38,46 @@ Cheapest way to go for each departure date.
 |---|---:|---|---|
 | Oct 1 | $867 | Oct 19 (18 days) | Tokyo round trip |
 | Oct 2 | $867 | Oct 20 (18 days) | Tokyo round trip |
-| Oct 3 | $827 | Oct 21 (18 days) | Tokyo round trip |
-| Oct 4 | $868 | Oct 22 (18 days) | Osaka/Kyoto round trip |
-| Oct 5 | $904 | Oct 19 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Oct 6 | $827 | Oct 24 (18 days) | Tokyo round trip |
+| Oct 3 | $826 | Oct 17 (14 days) | Tokyo round trip |
+| Oct 4 | $826 | Oct 18 (14 days) | Tokyo round trip |
+| Oct 5 | $877 | Oct 19 (14 days) | Tokyo round trip |
+| Oct 6 | $826 | Oct 20 (14 days) | Tokyo round trip |
 | Oct 7 | $878 | Oct 25 (18 days) | Tokyo round trip |
 | Oct 8 | $867 | Oct 26 (18 days) | Tokyo round trip |
 | Oct 9 | $867 | Oct 27 (18 days) | Tokyo round trip |
 | Oct 10 | $867 | Oct 28 (18 days) | Tokyo round trip |
-| Oct 11 | $904 | Oct 25 (14 days) | Tokyo, two one-ways |
+| Oct 11 | $826 | Oct 25 (14 days) | Tokyo round trip |
 | Oct 12 | $969 | Oct 26 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Oct 13 | $904 | Oct 27 (14 days) | Tokyo, two one-ways |
-| Oct 14 | $976 | Nov 1 (18 days) | Tokyo round trip |
+| Oct 13 | $826 | Oct 27 (14 days) | Tokyo round trip |
+| Oct 14 | $976 | Oct 28 (14 days) | Tokyo round trip |
 | Oct 15 | $956 | Oct 29 (14 days) | Tokyo, two one-ways |
 | Oct 16 | $956 | Oct 30 (14 days) | into Osaka/Kyoto, home from Tokyo |
 | Oct 17 | $827 | Nov 4 (18 days) | Tokyo round trip |
 | Oct 18 | $867 | Nov 5 (18 days) | Tokyo round trip |
-| Oct 19 | $1,026 | Nov 6 (18 days) | Tokyo round trip |
-| Oct 20 | $976 | Nov 7 (18 days) | Tokyo round trip |
-| Oct 21 | $1,017 | Nov 8 (18 days) | Tokyo round trip |
+| Oct 19 | $976 | Nov 2 (14 days) | Tokyo round trip |
+| Oct 20 | $976 | Nov 3 (14 days) | Tokyo round trip |
+| Oct 21 | $976 | Nov 4 (14 days) | Tokyo round trip |
 | Oct 22 | $1,026 | Nov 9 (18 days) | Tokyo round trip |
-| Oct 23 | $1,062 | Nov 10 (18 days) | Tokyo round trip |
-| Oct 24 | $1,026 | Nov 11 (18 days) | Tokyo round trip |
-| Oct 25 | $1,026 | Nov 12 (18 days) | Tokyo round trip |
-| Oct 26 | $1,026 | Nov 13 (18 days) | Tokyo round trip |
-| Oct 27 | $1,026 | Nov 14 (18 days) | Tokyo round trip |
-| Oct 28 | $976 | Nov 15 (18 days) | Tokyo round trip |
+| Oct 23 | $1,062 | Nov 6 (14 days) | Tokyo round trip |
+| Oct 24 | $1,026 | Nov 7 (14 days) | Tokyo round trip |
+| Oct 25 | $976 | Nov 8 (14 days) | Tokyo round trip |
+| Oct 26 | $976 | Nov 9 (14 days) | Tokyo round trip |
+| Oct 27 | $976 | Nov 10 (14 days) | Tokyo round trip |
+| Oct 28 | $976 | Nov 11 (14 days) | Tokyo round trip |
 | Oct 29 | $867 | Nov 16 (18 days) | Tokyo round trip |
 | Oct 30 | $918 | Nov 17 (18 days) | Tokyo round trip |
-| Oct 31 | $827 | Nov 18 (18 days) | Tokyo round trip |
-| Nov 1 | $867 | Nov 19 (18 days) | Tokyo round trip |
-| Nov 2 | $1,026 | Nov 20 (18 days) | Tokyo round trip |
+| Oct 31 | $826 | Nov 14 (14 days) | Tokyo round trip |
+| Nov 1 | $826 | Nov 15 (14 days) | Tokyo round trip |
+| Nov 2 | $976 | Nov 16 (14 days) | Tokyo round trip |
 | Nov 3 | $827 | Nov 21 (18 days) | Tokyo round trip |
-| Nov 4 | $1,115 | Nov 19 (15 days) | Tokyo, two one-ways |
-| Nov 5 | $1,086 | Nov 19 (14 days) | Tokyo, two one-ways |
-| Nov 6 | $1,163 | Nov 20 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Nov 7 | $1,046 | Nov 22 (15 days) | Tokyo, two one-ways |
-| Nov 8 | $1,046 | Nov 22 (14 days) | Tokyo, two one-ways |
-| Nov 9 | $1,149 | Nov 23 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Nov 10 | $1,087 | Nov 24 (14 days) | into Tokyo, home from Osaka/Kyoto |
+| Nov 4 | $976 | Nov 18 (14 days) | Tokyo round trip |
+| Nov 5 | $906 | Nov 19 (14 days) | Tokyo round trip |
+| Nov 6 | $1,062 | Nov 20 (14 days) | Tokyo round trip |
+| Nov 7 | $929 | Nov 21 (14 days) | Tokyo round trip |
+| Nov 8 | $826 | Nov 22 (14 days) | Tokyo round trip |
+| Nov 9 | $976 | Nov 23 (14 days) | Tokyo round trip |
+| Nov 10 | $828 | Nov 24 (14 days) | Osaka/Kyoto round trip |
+| Nov 11 | $976 | Nov 25 (14 days) | Tokyo round trip |
 
 One-way prices by flight date.
 
@@ -138,6 +143,7 @@ Best fare by day checked.
 
 | Checked | Best fare | Route | Dates | Priced on |
 |---|---:|---|---|---|
+| Dec 30 | $826 | Tokyo round trip | Oct 3 → 17 (14 days) | Dec 30 |
 | Dec 29 | $827 | Tokyo round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 28 | $827 | Tokyo round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 27 | $827 | Tokyo round trip | Oct 3 → 21 (18 days) | Dec 26 |
@@ -174,7 +180,7 @@ Best fare by day checked.
 
 | Route | Best fare | Dates | Tickets |
 |---|---:|---|---|
-| Round trip, Tokyo | $840 | Oct 3 → 21 (18 days) | one round-trip ticket |
+| Round trip, Tokyo | $839 | Oct 5 → 19 (14 days) | one round-trip ticket |
 | Round trip, Osaka/Kyoto | $839 | Oct 3 → 21 (18 days) | one round-trip ticket |
 | Into Tokyo, home from Osaka/Kyoto | $1,133 | Oct 3 → 18 (15 days) | $471 out Oct 3 + $662 home Oct 18 |
 | Into Osaka/Kyoto, home from Tokyo | $1,160 | Oct 3 → 18 (15 days) | $501 out Oct 3 + $659 home Oct 18 |
@@ -189,44 +195,45 @@ Cheapest way to go for each departure date.
 | Oct 1 | $1,083 | Oct 19 (18 days) | Tokyo round trip |
 | Oct 2 | $1,128 | Oct 20 (18 days) | Osaka/Kyoto round trip |
 | Oct 3 | $839 | Oct 21 (18 days) | Osaka/Kyoto round trip |
-| Oct 4 | $1,128 | Oct 22 (18 days) | Osaka/Kyoto round trip |
-| Oct 5 | $1,082 | Oct 23 (18 days) | Tokyo round trip |
-| Oct 6 | $1,280 | Oct 24 (18 days) | Osaka/Kyoto round trip |
-| Oct 7 | $1,256 | Oct 25 (18 days) | Osaka/Kyoto round trip |
+| Oct 4 | $1,075 | Oct 18 (14 days) | Tokyo round trip |
+| Oct 5 | $839 | Oct 19 (14 days) | Tokyo round trip |
+| Oct 6 | $1,122 | Oct 20 (14 days) | Osaka/Kyoto round trip |
+| Oct 7 | $1,179 | Oct 21 (14 days) | Osaka/Kyoto round trip |
 | Oct 8 | $1,083 | Oct 26 (18 days) | Tokyo round trip |
 | Oct 9 | $1,125 | Oct 27 (18 days) | Tokyo round trip |
 | Oct 10 | $1,053 | Oct 28 (18 days) | Tokyo round trip |
-| Oct 11 | $1,172 | Oct 29 (18 days) | Osaka/Kyoto round trip |
-| Oct 12 | $1,082 | Oct 30 (18 days) | Tokyo round trip |
-| Oct 13 | $1,154 | Oct 31 (18 days) | Tokyo round trip |
-| Oct 14 | $1,218 | Nov 1 (18 days) | Tokyo round trip |
+| Oct 11 | $1,075 | Oct 25 (14 days) | Tokyo round trip |
+| Oct 12 | $839 | Oct 26 (14 days) | Tokyo round trip |
+| Oct 13 | $1,078 | Oct 27 (14 days) | Osaka/Kyoto round trip |
+| Oct 14 | $1,122 | Oct 28 (14 days) | Osaka/Kyoto round trip |
 | Oct 15 | $1,125 | Nov 2 (18 days) | Tokyo round trip |
 | Oct 16 | $1,125 | Nov 3 (18 days) | Tokyo round trip |
 | Oct 17 | $1,115 | Nov 4 (18 days) | Tokyo round trip |
-| Oct 18 | $1,128 | Nov 5 (18 days) | Osaka/Kyoto round trip |
-| Oct 19 | $1,083 | Nov 6 (18 days) | Tokyo round trip |
-| Oct 20 | $1,154 | Nov 7 (18 days) | Tokyo round trip |
-| Oct 21 | $1,179 | Nov 8 (18 days) | Osaka/Kyoto round trip |
+| Oct 18 | $1,075 | Nov 1 (14 days) | Tokyo round trip |
+| Oct 19 | $1,075 | Nov 2 (14 days) | Tokyo round trip |
+| Oct 20 | $1,075 | Nov 3 (14 days) | Tokyo round trip |
+| Oct 21 | $1,122 | Nov 4 (14 days) | Osaka/Kyoto round trip |
 | Oct 22 | $1,125 | Nov 9 (18 days) | Tokyo round trip |
 | Oct 23 | $1,125 | Nov 10 (18 days) | Tokyo round trip |
-| Oct 24 | $1,125 | Nov 11 (18 days) | Tokyo round trip |
-| Oct 25 | $1,128 | Nov 12 (18 days) | Osaka/Kyoto round trip |
-| Oct 26 | $1,128 | Nov 13 (18 days) | Osaka/Kyoto round trip |
-| Oct 27 | $1,113 | Nov 14 (18 days) | Tokyo round trip |
-| Oct 28 | $1,179 | Nov 15 (18 days) | Osaka/Kyoto round trip |
+| Oct 24 | $1,125 | Nov 7 (14 days) | Tokyo round trip |
+| Oct 25 | $1,075 | Nov 8 (14 days) | Tokyo round trip |
+| Oct 26 | $1,075 | Nov 9 (14 days) | Tokyo round trip |
+| Oct 27 | $1,075 | Nov 10 (14 days) | Tokyo round trip |
+| Oct 28 | $1,113 | Nov 11 (14 days) | Tokyo round trip |
 | Oct 29 | $1,083 | Nov 16 (18 days) | Tokyo round trip |
 | Oct 30 | $1,125 | Nov 17 (18 days) | Tokyo round trip |
-| Oct 31 | $1,053 | Nov 18 (18 days) | Tokyo round trip |
-| Nov 1 | $1,125 | Nov 19 (18 days) | Tokyo round trip |
-| Nov 2 | $1,083 | Nov 20 (18 days) | Tokyo round trip |
+| Oct 31 | $1,052 | Nov 14 (14 days) | Tokyo round trip |
+| Nov 1 | $1,075 | Nov 15 (14 days) | Tokyo round trip |
+| Nov 2 | $900 | Nov 16 (14 days) | Tokyo round trip |
 | Nov 3 | $1,053 | Nov 21 (18 days) | Tokyo round trip |
-| Nov 4 | $1,223 | Nov 18 (14 days) | Tokyo, two one-ways |
-| Nov 5 | $1,283 | Nov 19 (14 days) | Tokyo, two one-ways |
-| Nov 6 | $1,283 | Nov 20 (14 days) | Tokyo, two one-ways |
-| Nov 7 | $1,283 | Nov 22 (15 days) | Tokyo, two one-ways |
-| Nov 8 | $1,223 | Nov 22 (14 days) | Tokyo, two one-ways |
-| Nov 9 | $1,130 | Nov 23 (14 days) | Tokyo, two one-ways |
-| Nov 10 | $1,135 | Nov 24 (14 days) | into Tokyo, home from Osaka/Kyoto |
+| Nov 4 | $1,075 | Nov 18 (14 days) | Tokyo round trip |
+| Nov 5 | $1,175 | Nov 19 (14 days) | Tokyo round trip |
+| Nov 6 | $1,175 | Nov 20 (14 days) | Tokyo round trip |
+| Nov 7 | $1,052 | Nov 21 (14 days) | Tokyo round trip |
+| Nov 8 | $1,075 | Nov 22 (14 days) | Tokyo round trip |
+| Nov 9 | $839 | Nov 23 (14 days) | Osaka/Kyoto round trip |
+| Nov 10 | $839 | Nov 24 (14 days) | Osaka/Kyoto round trip |
+| Nov 11 | $1,221 | Nov 25 (14 days) | Tokyo round trip |
 
 One-way prices by flight date.
 
@@ -292,6 +299,7 @@ Best fare by day checked.
 
 | Checked | Best fare | Route | Dates | Priced on |
 |---|---:|---|---|---|
+| Dec 30 | $839 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 29 | $839 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 28 | $839 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 27 | $839 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
@@ -328,7 +336,7 @@ Best fare by day checked.
 
 | Route | Best fare | Dates | Tickets |
 |---|---:|---|---|
-| Round trip, Tokyo | $1,316 | Oct 31 → Nov 18 (18 days) | one round-trip ticket |
+| Round trip, Tokyo | $1,316 | Oct 19 → Nov 2 (14 days) | one round-trip ticket |
 | Round trip, Osaka/Kyoto | $1,261 | Oct 3 → 21 (18 days) | one round-trip ticket |
 | Into Tokyo, home from Osaka/Kyoto | $1,587 | Oct 2 → 18 (16 days) | $719 out Oct 2 + $868 home Oct 18 |
 | Into Osaka/Kyoto, home from Tokyo | $1,624 | Oct 3 → 17 (14 days) | $662 out Oct 3 + $962 home Oct 17 |
@@ -340,47 +348,48 @@ Cheapest way to go for each departure date.
 
 | Departs | Best fare | Back | Route |
 |---|---:|---|---|
-| Oct 1 | $1,301 | Oct 19 (18 days) | Osaka/Kyoto round trip |
+| Oct 1 | $1,301 | Oct 15 (14 days) | Osaka/Kyoto round trip |
 | Oct 2 | $1,360 | Oct 20 (18 days) | Tokyo round trip |
 | Oct 3 | $1,261 | Oct 21 (18 days) | Osaka/Kyoto round trip |
-| Oct 4 | $1,360 | Oct 22 (18 days) | Tokyo round trip |
-| Oct 5 | $1,360 | Oct 23 (18 days) | Tokyo round trip |
+| Oct 4 | $1,343 | Oct 18 (14 days) | Tokyo round trip |
+| Oct 5 | $1,261 | Oct 19 (14 days) | Osaka/Kyoto round trip |
 | Oct 6 | $1,301 | Oct 24 (18 days) | Osaka/Kyoto round trip |
 | Oct 7 | $1,378 | Oct 25 (18 days) | Tokyo round trip |
-| Oct 8 | $1,301 | Oct 26 (18 days) | Osaka/Kyoto round trip |
+| Oct 8 | $1,301 | Oct 22 (14 days) | Osaka/Kyoto round trip |
 | Oct 9 | $1,425 | Oct 27 (18 days) | Tokyo round trip |
 | Oct 10 | $1,261 | Oct 28 (18 days) | Osaka/Kyoto round trip |
 | Oct 11 | $1,330 | Oct 29 (18 days) | Tokyo round trip |
-| Oct 12 | $1,330 | Oct 30 (18 days) | Tokyo round trip |
+| Oct 12 | $1,261 | Oct 26 (14 days) | Osaka/Kyoto round trip |
 | Oct 13 | $1,301 | Oct 31 (18 days) | Osaka/Kyoto round trip |
-| Oct 14 | $1,338 | Nov 1 (18 days) | Tokyo round trip |
-| Oct 15 | $1,301 | Nov 2 (18 days) | Osaka/Kyoto round trip |
+| Oct 14 | $1,317 | Oct 28 (14 days) | Tokyo round trip |
+| Oct 15 | $1,301 | Oct 29 (14 days) | Osaka/Kyoto round trip |
 | Oct 16 | $1,357 | Nov 3 (18 days) | Tokyo round trip |
-| Oct 17 | $1,317 | Nov 4 (18 days) | Tokyo round trip |
+| Oct 17 | $1,301 | Oct 31 (14 days) | Osaka/Kyoto round trip |
 | Oct 18 | $1,338 | Nov 5 (18 days) | Tokyo round trip |
-| Oct 19 | $1,338 | Nov 6 (18 days) | Tokyo round trip |
+| Oct 19 | $1,261 | Nov 2 (14 days) | Osaka/Kyoto round trip |
 | Oct 20 | $1,301 | Nov 7 (18 days) | Osaka/Kyoto round trip |
-| Oct 21 | $1,421 | Nov 8 (18 days) | Tokyo round trip |
-| Oct 22 | $1,301 | Nov 9 (18 days) | Osaka/Kyoto round trip |
+| Oct 21 | $1,381 | Nov 4 (14 days) | Tokyo round trip |
+| Oct 22 | $1,301 | Nov 5 (14 days) | Osaka/Kyoto round trip |
 | Oct 23 | $1,426 | Nov 10 (18 days) | Tokyo round trip |
-| Oct 24 | $1,381 | Nov 11 (18 days) | Tokyo round trip |
+| Oct 24 | $1,301 | Nov 7 (14 days) | Osaka/Kyoto round trip |
 | Oct 25 | $1,317 | Nov 12 (18 days) | Tokyo round trip |
-| Oct 26 | $1,376 | Nov 13 (18 days) | Tokyo round trip |
+| Oct 26 | $1,261 | Nov 9 (14 days) | Osaka/Kyoto round trip |
 | Oct 27 | $1,301 | Nov 14 (18 days) | Osaka/Kyoto round trip |
-| Oct 28 | $1,356 | Nov 15 (18 days) | Tokyo round trip |
-| Oct 29 | $1,301 | Nov 16 (18 days) | Osaka/Kyoto round trip |
+| Oct 28 | $1,317 | Nov 11 (14 days) | Tokyo round trip |
+| Oct 29 | $1,301 | Nov 12 (14 days) | Osaka/Kyoto round trip |
 | Oct 30 | $1,356 | Nov 17 (18 days) | Tokyo round trip |
 | Oct 31 | $1,316 | Nov 18 (18 days) | Tokyo round trip |
 | Nov 1 | $1,316 | Nov 19 (18 days) | Tokyo round trip |
-| Nov 2 | $1,360 | Nov 20 (18 days) | Tokyo round trip |
+| Nov 2 | $1,316 | Nov 16 (14 days) | Tokyo round trip |
 | Nov 3 | $1,301 | Nov 21 (18 days) | Osaka/Kyoto round trip |
-| Nov 4 | $1,681 | Nov 21 (17 days) | Tokyo, two one-ways |
-| Nov 5 | $1,664 | Nov 21 (16 days) | into Osaka/Kyoto, home from Tokyo |
-| Nov 6 | $1,746 | Nov 21 (15 days) | Tokyo, two one-ways |
-| Nov 7 | $1,747 | Nov 21 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Nov 8 | $1,741 | Nov 22 (14 days) | Tokyo, two one-ways |
-| Nov 9 | $1,681 | Nov 23 (14 days) | Tokyo, two one-ways |
-| Nov 10 | $1,916 | Nov 24 (14 days) | Osaka/Kyoto, two one-ways |
+| Nov 4 | $1,316 | Nov 18 (14 days) | Tokyo round trip |
+| Nov 5 | $1,301 | Nov 19 (14 days) | Osaka/Kyoto round trip |
+| Nov 6 | $1,416 | Nov 20 (14 days) | Tokyo round trip |
+| Nov 7 | $1,375 | Nov 21 (14 days) | Osaka/Kyoto round trip |
+| Nov 8 | $1,356 | Nov 22 (14 days) | Tokyo round trip |
+| Nov 9 | $1,316 | Nov 23 (14 days) | Tokyo round trip |
+| Nov 10 | $1,317 | Nov 24 (14 days) | Tokyo round trip |
+| Nov 11 | $1,316 | Nov 25 (14 days) | Tokyo round trip |
 
 One-way prices by flight date.
 
@@ -446,6 +455,7 @@ Best fare by day checked.
 
 | Checked | Best fare | Route | Dates | Priced on |
 |---|---:|---|---|---|
+| Dec 30 | $1,261 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 29 | $1,261 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 28 | $1,261 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
 | Dec 27 | $1,261 | Osaka/Kyoto round trip | Oct 3 → 21 (18 days) | Dec 26 |
@@ -477,7 +487,7 @@ Best fare by day checked.
 
 | Route | Best fare | Dates | Tickets |
 |---|---:|---|---|
-| Round trip, Tokyo | $1,234 | Oct 18 → Nov 5 (18 days) | one round-trip ticket |
+| Round trip, Tokyo | $1,234 | Oct 18 → Nov 1 (14 days) | one round-trip ticket |
 | Round trip, Osaka/Kyoto | $1,238 | Oct 20 → Nov 7 (18 days) | one round-trip ticket |
 | Into Tokyo, home from Osaka/Kyoto | $1,749 | Oct 18 → Nov 1 (14 days) | $589 out Oct 18 + $1,160 home Nov 1 |
 | Into Osaka/Kyoto, home from Tokyo | $1,706 | Oct 18 → Nov 1 (14 days) | $589 out Oct 18 + $1,117 home Nov 1 |
@@ -489,47 +499,48 @@ Cheapest way to go for each departure date.
 
 | Departs | Best fare | Back | Route |
 |---|---:|---|---|
-| Oct 1 | $1,747 | Oct 19 (18 days) | Tokyo round trip |
+| Oct 1 | $1,681 | Oct 15 (14 days) | Tokyo round trip |
 | Oct 2 | $1,697 | Oct 20 (18 days) | Tokyo round trip |
 | Oct 3 | $1,697 | Oct 21 (18 days) | Tokyo round trip |
 | Oct 4 | $1,697 | Oct 22 (18 days) | Tokyo round trip |
-| Oct 5 | $1,747 | Oct 23 (18 days) | Tokyo round trip |
-| Oct 6 | $1,747 | Oct 24 (18 days) | Tokyo round trip |
-| Oct 7 | $1,797 | Oct 25 (18 days) | Tokyo round trip |
-| Oct 8 | $1,747 | Oct 26 (18 days) | Tokyo round trip |
+| Oct 5 | $1,696 | Oct 19 (14 days) | Tokyo round trip |
+| Oct 6 | $1,696 | Oct 20 (14 days) | Tokyo round trip |
+| Oct 7 | $1,746 | Oct 21 (14 days) | Tokyo round trip |
+| Oct 8 | $1,746 | Oct 22 (14 days) | Tokyo round trip |
 | Oct 9 | $1,697 | Oct 27 (18 days) | Tokyo round trip |
 | Oct 10 | $1,697 | Oct 28 (18 days) | Tokyo round trip |
 | Oct 11 | $1,697 | Oct 29 (18 days) | Tokyo round trip |
-| Oct 12 | $1,747 | Oct 30 (18 days) | Tokyo round trip |
-| Oct 13 | $1,747 | Oct 31 (18 days) | Tokyo round trip |
-| Oct 14 | $1,797 | Nov 1 (18 days) | Tokyo round trip |
-| Oct 15 | $1,747 | Nov 2 (18 days) | Tokyo round trip |
+| Oct 12 | $1,696 | Oct 26 (14 days) | Tokyo round trip |
+| Oct 13 | $1,696 | Oct 27 (14 days) | Tokyo round trip |
+| Oct 14 | $1,718 | Oct 28 (14 days) | Tokyo round trip |
+| Oct 15 | $1,746 | Oct 29 (14 days) | Tokyo round trip |
 | Oct 16 | $1,632 | Nov 3 (18 days) | Tokyo round trip |
 | Oct 17 | $1,632 | Nov 4 (18 days) | Tokyo round trip |
-| Oct 18 | $1,234 | Nov 5 (18 days) | Tokyo round trip |
-| Oct 19 | $1,252 | Nov 6 (18 days) | Osaka/Kyoto round trip |
-| Oct 20 | $1,234 | Nov 7 (18 days) | Tokyo round trip |
-| Oct 21 | $1,234 | Nov 8 (18 days) | Tokyo round trip |
-| Oct 22 | $1,234 | Nov 9 (18 days) | Tokyo round trip |
-| Oct 23 | $1,234 | Nov 10 (18 days) | Tokyo round trip |
-| Oct 24 | $1,234 | Nov 11 (18 days) | Tokyo round trip |
-| Oct 25 | $1,234 | Nov 12 (18 days) | Tokyo round trip |
-| Oct 26 | $1,234 | Nov 13 (18 days) | Tokyo round trip |
-| Oct 27 | $1,234 | Nov 14 (18 days) | Tokyo round trip |
-| Oct 28 | $1,234 | Nov 15 (18 days) | Tokyo round trip |
-| Oct 29 | $1,234 | Nov 16 (18 days) | Tokyo round trip |
+| Oct 18 | $1,234 | Nov 1 (14 days) | Tokyo round trip |
+| Oct 19 | $1,234 | Nov 2 (14 days) | Tokyo round trip |
+| Oct 20 | $1,234 | Nov 3 (14 days) | Tokyo round trip |
+| Oct 21 | $1,234 | Nov 4 (14 days) | Tokyo round trip |
+| Oct 22 | $1,234 | Nov 5 (14 days) | Tokyo round trip |
+| Oct 23 | $1,234 | Nov 6 (14 days) | Tokyo round trip |
+| Oct 24 | $1,234 | Nov 7 (14 days) | Tokyo round trip |
+| Oct 25 | $1,234 | Nov 8 (14 days) | Tokyo round trip |
+| Oct 26 | $1,234 | Nov 9 (14 days) | Tokyo round trip |
+| Oct 27 | $1,234 | Nov 10 (14 days) | Tokyo round trip |
+| Oct 28 | $1,234 | Nov 11 (14 days) | Tokyo round trip |
+| Oct 29 | $1,234 | Nov 12 (14 days) | Tokyo round trip |
 | Oct 30 | $1,234 | Nov 17 (18 days) | Tokyo round trip |
-| Oct 31 | $1,234 | Nov 18 (18 days) | Tokyo round trip |
-| Nov 1 | $1,234 | Nov 19 (18 days) | Tokyo round trip |
-| Nov 2 | $1,234 | Nov 20 (18 days) | Tokyo round trip |
-| Nov 3 | $1,234 | Nov 21 (18 days) | Tokyo round trip |
-| Nov 4 | $1,238 | Nov 22 (18 days) | Osaka/Kyoto round trip |
-| Nov 5 | $1,706 | Nov 22 (17 days) | Tokyo, two one-ways |
-| Nov 6 | $1,706 | Nov 22 (16 days) | Tokyo, two one-ways |
-| Nov 7 | $1,706 | Nov 22 (15 days) | Tokyo, two one-ways |
-| Nov 8 | $1,706 | Nov 22 (14 days) | Tokyo, two one-ways |
-| Nov 9 | $1,706 | Nov 23 (14 days) | Tokyo, two one-ways |
-| Nov 10 | $1,749 | Nov 24 (14 days) | into Tokyo, home from Osaka/Kyoto |
+| Oct 31 | $1,234 | Nov 14 (14 days) | Tokyo round trip |
+| Nov 1 | $1,234 | Nov 15 (14 days) | Tokyo round trip |
+| Nov 2 | $1,234 | Nov 16 (14 days) | Tokyo round trip |
+| Nov 3 | $1,234 | Nov 17 (14 days) | Tokyo round trip |
+| Nov 4 | $1,234 | Nov 18 (14 days) | Tokyo round trip |
+| Nov 5 | $1,234 | Nov 19 (14 days) | Tokyo round trip |
+| Nov 6 | $1,234 | Nov 20 (14 days) | Tokyo round trip |
+| Nov 7 | $1,234 | Nov 21 (14 days) | Tokyo round trip |
+| Nov 8 | $1,234 | Nov 22 (14 days) | Tokyo round trip |
+| Nov 9 | $1,234 | Nov 23 (14 days) | Tokyo round trip |
+| Nov 10 | $1,234 | Nov 24 (14 days) | Tokyo round trip |
+| Nov 11 | $1,234 | Nov 25 (14 days) | Tokyo round trip |
 
 One-way prices by flight date.
 
@@ -595,6 +606,7 @@ Best fare by day checked.
 
 | Checked | Best fare | Route | Dates | Priced on |
 |---|---:|---|---|---|
+| Dec 30 | $1,234 | Tokyo round trip | Oct 18 → Nov 1 (14 days) | Dec 30 |
 | Dec 29 | $1,234 | Tokyo round trip | Oct 18 → Nov 5 (18 days) | Dec 26 |
 | Dec 28 | $1,234 | Tokyo round trip | Oct 18 → Nov 5 (18 days) | Dec 26 |
 | Dec 27 | $1,201 | Tokyo, two one-ways | Oct 18 → Nov 1 (14 days) | Dec 24 |
@@ -627,7 +639,7 @@ Best fare by day checked.
 
 | Route | Best fare | Dates | Tickets |
 |---|---:|---|---|
-| Round trip, Tokyo | $611 | Oct 1 → 17 (16 days) | $299 out Oct 1 + $312 home Oct 17 |
+| Round trip, Tokyo | $592 | Oct 3 → 17 (14 days) | one round-trip ticket |
 | Round trip, Osaka/Kyoto | $612 | Oct 6 → 24 (18 days) | one round-trip ticket |
 | Into Tokyo, home from Osaka/Kyoto | $642 | Oct 6 → 24 (18 days) | $299 out Oct 6 + $343 home Oct 24 |
 | Into Osaka/Kyoto, home from Tokyo | $597 | Oct 1 → 17 (16 days) | $285 out Oct 1 + $312 home Oct 17 |
@@ -641,45 +653,46 @@ Cheapest way to go for each departure date.
 |---|---:|---|---|
 | Oct 1 | $597 | Oct 17 (16 days) | into Osaka/Kyoto, home from Tokyo |
 | Oct 2 | $617 | Oct 17 (15 days) | Tokyo, two one-ways |
-| Oct 3 | $611 | Oct 17 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Oct 4 | $621 | Oct 18 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Oct 5 | $627 | Oct 23 (18 days) | Tokyo round trip |
+| Oct 3 | $592 | Oct 17 (14 days) | Tokyo round trip |
+| Oct 4 | $605 | Oct 18 (14 days) | Tokyo round trip |
+| Oct 5 | $605 | Oct 19 (14 days) | Tokyo round trip |
 | Oct 6 | $612 | Oct 24 (18 days) | Osaka/Kyoto round trip |
 | Oct 7 | $648 | Oct 24 (17 days) | into Tokyo, home from Osaka/Kyoto |
 | Oct 8 | $648 | Oct 26 (18 days) | Tokyo, two one-ways |
-| Oct 9 | $661 | Oct 26 (17 days) | Tokyo, two one-ways |
+| Oct 9 | $656 | Oct 23 (14 days) | Tokyo round trip |
 | Oct 10 | $665 | Oct 26 (16 days) | into Osaka/Kyoto, home from Tokyo |
 | Oct 11 | $778 | Oct 26 (15 days) | Tokyo, two one-ways |
 | Oct 12 | $661 | Oct 26 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Oct 13 | $742 | Oct 28 (15 days) | Tokyo, two one-ways |
-| Oct 14 | $789 | Oct 28 (14 days) | Tokyo, two one-ways |
+| Oct 13 | $592 | Oct 27 (14 days) | Tokyo round trip |
+| Oct 14 | $788 | Oct 28 (14 days) | Tokyo round trip |
 | Oct 15 | $732 | Oct 30 (15 days) | Osaka/Kyoto, two one-ways |
 | Oct 16 | $792 | Oct 30 (14 days) | into Tokyo, home from Osaka/Kyoto |
-| Oct 17 | $806 | Nov 4 (18 days) | Tokyo round trip |
+| Oct 17 | $801 | Oct 31 (14 days) | Tokyo round trip |
 | Oct 18 | $798 | Nov 1 (14 days) | Tokyo, two one-ways |
 | Oct 19 | $806 | Nov 6 (18 days) | Tokyo round trip |
-| Oct 20 | $805 | Nov 3 (14 days) | Tokyo, two one-ways |
-| Oct 21 | $806 | Nov 8 (18 days) | Tokyo round trip |
+| Oct 20 | $804 | Nov 3 (14 days) | Tokyo round trip |
+| Oct 21 | $801 | Nov 4 (14 days) | Tokyo round trip |
 | Oct 22 | $791 | Nov 5 (14 days) | into Osaka/Kyoto, home from Tokyo |
 | Oct 23 | $800 | Nov 10 (18 days) | Osaka/Kyoto round trip |
 | Oct 24 | $765 | Nov 11 (18 days) | Osaka/Kyoto, two one-ways |
 | Oct 25 | $800 | Nov 12 (18 days) | Osaka/Kyoto round trip |
-| Oct 26 | $806 | Nov 13 (18 days) | Tokyo round trip |
-| Oct 27 | $928 | Nov 14 (18 days) | Tokyo round trip |
-| Oct 28 | $806 | Nov 15 (18 days) | Tokyo round trip |
-| Oct 29 | $893 | Nov 16 (18 days) | Osaka/Kyoto round trip |
-| Oct 30 | $806 | Nov 17 (18 days) | Tokyo round trip |
-| Oct 31 | $806 | Nov 18 (18 days) | Tokyo round trip |
+| Oct 26 | $806 | Nov 9 (14 days) | Tokyo round trip |
+| Oct 27 | $804 | Nov 10 (14 days) | Tokyo round trip |
+| Oct 28 | $801 | Nov 11 (14 days) | Tokyo round trip |
+| Oct 29 | $801 | Nov 12 (14 days) | Tokyo round trip |
+| Oct 30 | $801 | Nov 13 (14 days) | Tokyo round trip |
+| Oct 31 | $801 | Nov 14 (14 days) | Tokyo round trip |
 | Nov 1 | $831 | Nov 19 (18 days) | Osaka/Kyoto round trip |
 | Nov 2 | $843 | Nov 20 (18 days) | Tokyo round trip |
-| Nov 3 | $928 | Nov 21 (18 days) | Tokyo round trip |
-| Nov 4 | $846 | Nov 22 (18 days) | Osaka/Kyoto round trip |
-| Nov 5 | $1,016 | Nov 19 (14 days) | into Osaka/Kyoto, home from Tokyo |
-| Nov 6 | $996 | Nov 22 (16 days) | Tokyo, two one-ways |
-| Nov 7 | $1,016 | Nov 22 (15 days) | into Osaka/Kyoto, home from Tokyo |
-| Nov 8 | $980 | Nov 22 (14 days) | Tokyo, two one-ways |
-| Nov 9 | $1,016 | Nov 24 (15 days) | into Osaka/Kyoto, home from Tokyo |
-| Nov 10 | $1,102 | Nov 24 (14 days) | Tokyo, two one-ways |
+| Nov 3 | $852 | Nov 17 (14 days) | Tokyo round trip |
+| Nov 4 | $837 | Nov 18 (14 days) | Tokyo round trip |
+| Nov 5 | $837 | Nov 19 (14 days) | Tokyo round trip |
+| Nov 6 | $837 | Nov 20 (14 days) | Tokyo round trip |
+| Nov 7 | $837 | Nov 21 (14 days) | Tokyo round trip |
+| Nov 8 | $837 | Nov 22 (14 days) | Tokyo round trip |
+| Nov 9 | $859 | Nov 23 (14 days) | Tokyo round trip |
+| Nov 10 | $859 | Nov 24 (14 days) | Tokyo round trip |
+| Nov 11 | $837 | Nov 25 (14 days) | Tokyo round trip |
 
 One-way prices by flight date.
 
@@ -745,6 +758,7 @@ Best fare by day checked.
 
 | Checked | Best fare | Route | Dates | Priced on |
 |---|---:|---|---|---|
+| Dec 30 | $592 | Tokyo round trip | Oct 3 → 17 (14 days) | Dec 30 |
 | Dec 29 | $597 | into Osaka/Kyoto, home from Tokyo | Oct 1 → 17 (16 days) | Dec 28 |
 | Dec 28 | $598 | into Osaka/Kyoto, home from Tokyo | Oct 1 → 17 (16 days) | Dec 25 |
 | Dec 27 | $599 | into Osaka/Kyoto, home from Tokyo | Oct 1 → 17 (16 days) | Dec 24 |
@@ -775,4 +789,4 @@ Best fare by day checked.
 
 ---
 
-Last run used 6 searches · 214 of the 250-search monthly budget used this month (at most 8 a day) · SerpApi reports 29 left.
+Last run used 8 searches · 222 of the 250-search monthly budget used this month (at most 8 a day) · SerpApi reports 21 left.
