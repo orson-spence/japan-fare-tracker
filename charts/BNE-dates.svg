@@ -22,42 +22,42 @@
 <text x="402.5" y="306.0" class="tick" text-anchor="middle">Oct 29</text>
 <text x="487.1" y="306.0" class="tick" text-anchor="middle">Nov 5</text>
 <text x="571.7" y="306.0" class="tick" text-anchor="middle">Nov 12</text>
-<path class="line s1" d="M64.0,231.6 L76.1,221.4 L88.2,234.3 L100.3,227.3 L112.4,227.3 L124.4,223.5 L136.5,204.6 L148.6,204.6 L160.7,199.8 L172.8,200.8 L184.9,127.4 L197.0,197.1 L209.1,234.3 L221.2,138.2 L233.2,158.7 L245.3,126.9 L257.4,121.5 L269.5,123.6 L281.6,117.1 L293.7,119.8 L305.8,121.5 L317.9,126.9 L330.0,122.0 L342.0,140.9 L354.1,136.6 L366.2,136.6 L378.3,132.8 L390.4,129.6 L402.5,121.5 L414.6,121.5 L426.7,121.5 L438.8,106.3 L450.8,97.2 L462.9,93.9 L475.0,106.3 L487.1,106.3 L499.2,106.3 L511.3,106.3 L523.4,106.3 L535.5,90.1 L547.6,90.1 L559.6,106.3 L571.7,106.3"/>
+<path class="line s1" d="M64.0,228.4 L76.1,221.4 L88.2,234.3 L100.3,227.3 L112.4,227.3 L124.4,215.4 L136.5,204.6 L148.6,204.6 L160.7,199.8 L172.8,200.8 L184.9,127.4 L197.0,196.5 L209.1,234.3 L221.2,138.2 L233.2,155.5 L245.3,126.9 L257.4,121.5 L269.5,123.6 L281.6,116.6 L293.7,119.8 L305.8,121.5 L317.9,121.5 L330.0,121.5 L342.0,121.5 L354.1,136.6 L366.2,136.6 L378.3,132.8 L390.4,129.6 L402.5,132.8 L414.6,121.5 L426.7,121.5 L438.8,106.3 L450.8,93.9 L462.9,93.9 L475.0,106.3 L487.1,106.3 L499.2,106.3 L511.3,106.3 L523.4,106.3 L535.5,90.1 L547.6,90.1 L559.6,106.3 L571.7,106.3"/>
 <circle class="dot f1" cx="88.2" cy="234.3" r="4"/>
 <text x="80.2" y="256.3" class="label">Cheapest: Oct 3 → 17 · $592</text>
-<circle class="hit" cx="64.0" cy="231.6" r="10"><title>Oct 1 → 17 (16 days): $597, into Osaka/Kyoto, home from Tokyo</title></circle>
+<circle class="hit" cx="64.0" cy="228.4" r="10"><title>Oct 1 → 17 (16 days): $603, into Osaka/Kyoto, home from Tokyo</title></circle>
 <circle class="hit" cx="76.1" cy="221.4" r="10"><title>Oct 2 → 17 (15 days): $616, Tokyo, two one-ways</title></circle>
 <circle class="hit" cx="88.2" cy="234.3" r="10"><title>Oct 3 → 17 (14 days): $592, Tokyo round trip</title></circle>
 <circle class="hit" cx="100.3" cy="227.3" r="10"><title>Oct 4 → 18 (14 days): $605, Tokyo round trip</title></circle>
 <circle class="hit" cx="112.4" cy="227.3" r="10"><title>Oct 5 → 19 (14 days): $605, Tokyo round trip</title></circle>
-<circle class="hit" cx="124.4" cy="223.5" r="10"><title>Oct 6 → 24 (18 days): $612, Osaka/Kyoto round trip</title></circle>
+<circle class="hit" cx="124.4" cy="215.4" r="10"><title>Oct 6 → 24 (18 days): $627, Osaka/Kyoto, two one-ways</title></circle>
 <circle class="hit" cx="136.5" cy="204.6" r="10"><title>Oct 7 → 24 (17 days): $647, into Tokyo, home from Osaka/Kyoto</title></circle>
 <circle class="hit" cx="148.6" cy="204.6" r="10"><title>Oct 8 → 26 (18 days): $647, Tokyo, two one-ways</title></circle>
 <circle class="hit" cx="160.7" cy="199.8" r="10"><title>Oct 9 → 23 (14 days): $656, Tokyo round trip</title></circle>
 <circle class="hit" cx="172.8" cy="200.8" r="10"><title>Oct 10 → 24 (14 days): $654, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="184.9" cy="127.4" r="10"><title>Oct 11 → 26 (15 days): $790, Tokyo, two one-ways</title></circle>
-<circle class="hit" cx="197.0" cy="197.1" r="10"><title>Oct 12 → 26 (14 days): $661, into Osaka/Kyoto, home from Tokyo</title></circle>
+<circle class="hit" cx="197.0" cy="196.5" r="10"><title>Oct 12 → 26 (14 days): $662, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="209.1" cy="234.3" r="10"><title>Oct 13 → 27 (14 days): $592, Tokyo round trip</title></circle>
 <circle class="hit" cx="221.2" cy="138.2" r="10"><title>Oct 14 → 28 (14 days): $770, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="233.2" cy="158.7" r="10"><title>Oct 15 → 30 (15 days): $732, Osaka/Kyoto, two one-ways</title></circle>
+<circle class="hit" cx="233.2" cy="155.5" r="10"><title>Oct 15 → 30 (15 days): $738, Osaka/Kyoto, two one-ways</title></circle>
 <circle class="hit" cx="245.3" cy="126.9" r="10"><title>Oct 16 → 30 (14 days): $791, into Tokyo, home from Osaka/Kyoto</title></circle>
 <circle class="hit" cx="257.4" cy="121.5" r="10"><title>Oct 17 → 31 (14 days): $801, Tokyo round trip</title></circle>
 <circle class="hit" cx="269.5" cy="123.6" r="10"><title>Oct 18 → Nov 1 (14 days): $797, Tokyo, two one-ways</title></circle>
-<circle class="hit" cx="281.6" cy="117.1" r="10"><title>Oct 19 → Nov 6 (18 days): $809, Osaka/Kyoto round trip</title></circle>
+<circle class="hit" cx="281.6" cy="116.6" r="10"><title>Oct 19 → Nov 3 (15 days): $810, into Osaka/Kyoto, home from Tokyo</title></circle>
 <circle class="hit" cx="293.7" cy="119.8" r="10"><title>Oct 20 → Nov 3 (14 days): $804, Tokyo round trip</title></circle>
 <circle class="hit" cx="305.8" cy="121.5" r="10"><title>Oct 21 → Nov 4 (14 days): $801, Tokyo round trip</title></circle>
-<circle class="hit" cx="317.9" cy="126.9" r="10"><title>Oct 22 → Nov 5 (14 days): $791, into Osaka/Kyoto, home from Tokyo</title></circle>
-<circle class="hit" cx="330.0" cy="122.0" r="10"><title>Oct 23 → Nov 10 (18 days): $800, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="342.0" cy="140.9" r="10"><title>Oct 24 → Nov 11 (18 days): $765, Osaka/Kyoto, two one-ways</title></circle>
+<circle class="hit" cx="317.9" cy="121.5" r="10"><title>Oct 22 → Nov 5 (14 days): $801, Tokyo round trip</title></circle>
+<circle class="hit" cx="330.0" cy="121.5" r="10"><title>Oct 23 → Nov 6 (14 days): $801, Tokyo round trip</title></circle>
+<circle class="hit" cx="342.0" cy="121.5" r="10"><title>Oct 24 → Nov 7 (14 days): $801, Tokyo round trip</title></circle>
 <circle class="hit" cx="354.1" cy="136.6" r="10"><title>Oct 25 → Nov 12 (18 days): $773, into Tokyo, home from Osaka/Kyoto</title></circle>
 <circle class="hit" cx="366.2" cy="136.6" r="10"><title>Oct 26 → Nov 12 (17 days): $773, into Tokyo, home from Osaka/Kyoto</title></circle>
 <circle class="hit" cx="378.3" cy="132.8" r="10"><title>Oct 27 → Nov 12 (16 days): $780, into Tokyo, home from Osaka/Kyoto</title></circle>
 <circle class="hit" cx="390.4" cy="129.6" r="10"><title>Oct 28 → Nov 12 (15 days): $786, into Tokyo, home from Osaka/Kyoto</title></circle>
-<circle class="hit" cx="402.5" cy="121.5" r="10"><title>Oct 29 → Nov 12 (14 days): $801, Tokyo round trip</title></circle>
+<circle class="hit" cx="402.5" cy="132.8" r="10"><title>Oct 29 → Nov 12 (14 days): $780, Osaka/Kyoto, two one-ways</title></circle>
 <circle class="hit" cx="414.6" cy="121.5" r="10"><title>Oct 30 → Nov 13 (14 days): $801, Tokyo round trip</title></circle>
 <circle class="hit" cx="426.7" cy="121.5" r="10"><title>Oct 31 → Nov 14 (14 days): $801, Tokyo round trip</title></circle>
 <circle class="hit" cx="438.8" cy="106.3" r="10"><title>Nov 1 → 15 (14 days): $829, Osaka/Kyoto round trip</title></circle>
-<circle class="hit" cx="450.8" cy="97.2" r="10"><title>Nov 2 → 20 (18 days): $846, Osaka/Kyoto round trip</title></circle>
+<circle class="hit" cx="450.8" cy="93.9" r="10"><title>Nov 2 → 16 (14 days): $852, Tokyo round trip</title></circle>
 <circle class="hit" cx="462.9" cy="93.9" r="10"><title>Nov 3 → 17 (14 days): $852, Tokyo round trip</title></circle>
 <circle class="hit" cx="475.0" cy="106.3" r="10"><title>Nov 4 → 18 (14 days): $829, Osaka/Kyoto round trip</title></circle>
 <circle class="hit" cx="487.1" cy="106.3" r="10"><title>Nov 5 → 19 (14 days): $829, Osaka/Kyoto round trip</title></circle>
